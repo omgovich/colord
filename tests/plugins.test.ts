@@ -41,6 +41,15 @@ describe("a11y", () => {
     expect(colord("#fff4cc").contrast(colord("#3a1209"))).toBe(15);
   });
 
+  it("Gives the same contrast ratio whichever color of the pair comes first", () => {
+    // RGB channels of these colors are fractional:
+    // hsl(258 24% 36%) is { r: 82.9872, g: 69.768, b: 113.832 }
+    expect(colord("hsl(258 24% 36%)").contrast("hsl(13 62% 77%)")).toBe(4.49);
+    expect(colord("hsl(13 62% 77%)").contrast("hsl(258 24% 36%)")).toBe(4.49);
+    expect(colord("hsl(197 97% 7%)").contrast(colord("hsl(186 82% 80%)"))).toBe(13.73);
+    expect(colord("hsl(186 82% 80%)").contrast(colord("hsl(197 97% 7%)"))).toBe(13.73);
+  });
+
   it("Check readability", () => {
     // https://webaim.org/resources/contrastchecker/
     expect(colord("#000").isReadable()).toBe(true);
@@ -55,6 +64,9 @@ describe("a11y", () => {
     expect(colord("#e9dddd").isReadable("#864b7c", { level: "AAA", size: "large" })).toBe(true);
     expect(colord("#e9dddd").isReadable("#67325e", { level: "AAA" })).toBe(true);
     expect(colord("#e9dddd").isReadable(colord("#67325e"), { level: "AAA" })).toBe(true);
+    // A pair just below a threshold fails in both directions
+    expect(colord("hsl(258 24% 36%)").isReadable("hsl(13 62% 77%)")).toBe(false);
+    expect(colord("hsl(13 62% 77%)").isReadable("hsl(258 24% 36%)")).toBe(false);
   });
 });
 
