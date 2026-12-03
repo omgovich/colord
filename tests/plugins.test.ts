@@ -259,6 +259,26 @@ describe("hwb", () => {
     expect(colord({ r: 0, g: 120, b: 7 }).toHwb().h).toBe(124);
   });
 
+  it("Rounds a whiteness and a blackness that are exactly half up", () => {
+    // The whiteness of hwb(0 0.5% 0%) and the blackness of hwb(0 0% 1.5%) came out as
+    // 0.49999999999999994 and 1.4999999999999858
+    expect(colord("hwb(0 0.5% 0%)").toHwbString()).toBe("hwb(0 1% 0%)");
+    expect(colord("hwb(0 0% 1.5%)").toHwbString()).toBe("hwb(0 0% 2%)");
+
+    // Every whiteness and blackness from 0.5% to 89.5% in steps of 1%, next to 0% and 10%
+    const wrong: string[] = [];
+    for (let x = 0; x < 90; x++) {
+      for (const other of [0, 10]) {
+        const { w } = colord({ h: 0, w: x + 0.5, b: other }).toHwb();
+        const { b } = colord({ h: 0, w: other, b: x + 0.5 }).toHwb();
+        if (w !== x + 1) wrong.push(`hwb(0 ${x + 0.5}% ${other}%) gave w ${w}`);
+        if (b !== x + 1) wrong.push(`hwb(0 ${other}% ${x + 0.5}%) gave b ${b}`);
+      }
+    }
+
+    expect(wrong.slice(0, 10)).toEqual([]);
+  });
+
   it("Rounds a channel that is exactly half up", () => {
     // 25.5 used to come out of the conversion as 25.499999999999996 and was rounded down
     expect(colord("hwb(0 10% 0%)").toHex()).toBe("#ff1a1a");

@@ -159,6 +159,25 @@ it("Rounds a hue and a saturation that are exactly half up in HSL and HSV", () =
   expect(wrong.slice(0, 10)).toEqual([]);
 });
 
+it("Rounds a lightness and a value that are exactly half up in HSL and HSV", () => {
+  // hsl(0 0% 0.5%) is rgb(1.275 1.275 1.275), whose lightness came out as 0.49999999999999994
+  expect(colord("hsl(0 0% 0.5%)").toHslString()).toBe("hsl(0, 0%, 1%)");
+  expect(colord({ h: 0, s: 50, v: 13.5 }).toHsv()).toEqual({ h: 0, s: 50, v: 14, a: 1 });
+
+  // Every lightness and value from 0.5% to 99.5% in steps of 1%
+  const wrong: string[] = [];
+  for (let x = 0; x < 100; x++) {
+    for (const s of [0, 50, 100]) {
+      const l = colord({ h: 0, s, l: x + 0.5 }).toHsl().l;
+      const v = colord({ h: 0, s, v: x + 0.5 }).toHsv().v;
+      if (l !== x + 1) wrong.push(`hsl(0, ${s}%, ${x + 0.5}%) gave l ${l}`);
+      if (v !== x + 1) wrong.push(`hsv(0, ${s}%, ${x + 0.5}%) gave v ${v}`);
+    }
+  }
+
+  expect(wrong.slice(0, 10)).toEqual([]);
+});
+
 it("Parses and converts a color", () => {
   for (const format in lime) {
     const instance = colord(lime[format] as AnyColor);

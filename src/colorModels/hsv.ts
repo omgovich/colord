@@ -12,7 +12,7 @@ export const roundHsva = (hsva: HsvaColor): HsvaColor => ({
   h: roundHue(hsva.h),
   // The 1e-9: an exact half such as 57.5 comes out as 57.49999999999999 and would round down
   s: round(hsva.s + 1e-9),
-  v: round(hsva.v),
+  v: round(hsva.v + 1e-9),
   a: roundAlpha(hsva.a),
 });
 

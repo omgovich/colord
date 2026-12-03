@@ -11,8 +11,9 @@ export const clampHwba = (hwba: HwbaColor): HwbaColor => ({
 
 export const roundHwba = (hwba: HwbaColor): HwbaColor => ({
   h: roundHue(hwba.h),
-  w: round(hwba.w),
-  b: round(hwba.b),
+  // The 1e-9: an exact half such as 0.5 comes out as 0.49999999999999994 and would round down
+  w: round(hwba.w + 1e-9),
+  b: round(hwba.b + 1e-9),
   a: roundAlpha(hwba.a),
 });
 
