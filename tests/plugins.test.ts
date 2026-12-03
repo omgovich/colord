@@ -150,6 +150,22 @@ describe("cmyk", () => {
     expect(wrong.slice(0, 10)).toEqual([]);
   });
 
+  it("Rounds a key that is exactly half up", () => {
+    // hsv(0 0% 98.5%) is rgb(251.175 251.175 251.175), whose k came out as 1.4999999999999902
+    expect(colord({ h: 0, s: 0, v: 98.5 }).toCmyk()).toMatchObject({ k: 2 });
+    expect(colord("rgb(251.175 251.175 251.175)").toCmykString()).toBe("device-cmyk(0% 0% 0% 2%)");
+
+    // Every key from 0.5% to 99.5% in steps of 1%. A CMYK input can't be used here: it is
+    // rounded to 8-bit channels on parsing, and those never give an exact half.
+    const wrong: string[] = [];
+    for (let x = 0; x < 100; x++) {
+      const { k } = colord({ h: 0, s: 0, v: 100 - (x + 0.5) }).toCmyk();
+      if (k !== x + 1) wrong.push(`v ${100 - (x + 0.5)} gave k ${k}`);
+    }
+
+    expect(wrong.slice(0, 10)).toEqual([]);
+  });
+
   it("Supported by `getFormat`", () => {
     expect(getFormat({ c: 0, m: 0, y: 0, k: 100 })).toBe("cmyk");
   });

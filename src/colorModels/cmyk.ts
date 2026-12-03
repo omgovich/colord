@@ -55,7 +55,8 @@ export function rgbaToCmyka(rgba: RgbaColor): CmykaColor {
     c: channel(rgba.r),
     m: channel(rgba.g),
     y: channel(rgba.b),
-    k: round((1 - max / 255) * 100),
+    // Nine decimals again: without them max 251.175 gives a k of 1.4999999999999902, not 1.5
+    k: round(round((1 - max / 255) * 100, 9)),
     a: rgba.a,
   };
 }
