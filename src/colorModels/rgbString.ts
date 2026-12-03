@@ -6,9 +6,12 @@ import { roundRgba, clampRgba } from "./rgb";
 // rgb( <number>#{3} , <alpha-value>? )
 const commaRgbaMatcher = /^rgba?\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(%)?\s*,\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(%)?\s*,\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(%)?\s*(?:,\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(%)?\s*)?\)$/i;
 
-// Whitespace syntax
-// rgb( [ <number> | <percentage> ]{3} [ / <alpha-value> ]? )
-const spaceRgbaMatcher = /^rgba?\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(%)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(%)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(%)?\s*(?:\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(%)?\s*)?\)$/i;
+// Whitespace syntax, where a channel or the alpha may be `none` (a missing component, read as 0
+// and never with a unit: the lookahead rejects `none%`). `color(srgb ...)` is the same, but its
+// plain numbers go from 0 to 1
+// rgb( [ <number> | <percentage> | none ]{3} [ / <alpha-value> ]? )
+// color( srgb [ <number> | <percentage> | none ]{3} [ / <alpha-value> ]? )
+const spaceRgbaMatcher = /^(?:rgba?\(\s*|color\(\s*srgb\s+)([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s*(?:\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s*)?\)$/i;
 
 /**
  * Parses a valid RGB[A] CSS color function/string
@@ -26,10 +29,13 @@ export const parseRgbaString = (input: string): RgbaColor | null => {
 
   if (!match) return null;
 
+  // `Number("none")` is NaN, which clampRgba turns into 0
+  const scale = !commaMatch && /^c/i.test(input) ? 255 : 1;
+
   return clampRgba({
-    r: Number(match[1]) / (match[2] ? 100 / 255 : 1),
-    g: Number(match[3]) / (match[4] ? 100 / 255 : 1),
-    b: Number(match[5]) / (match[6] ? 100 / 255 : 1),
+    r: match[2] ? Number(match[1]) / (100 / 255) : Number(match[1]) * scale,
+    g: match[4] ? Number(match[3]) / (100 / 255) : Number(match[3]) * scale,
+    b: match[6] ? Number(match[5]) / (100 / 255) : Number(match[5]) * scale,
     a: match[7] === undefined ? 1 : Number(match[7]) / (match[8] ? 100 : 1),
   });
 };

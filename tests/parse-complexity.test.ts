@@ -39,6 +39,8 @@ describe("Rejects oversized malformed colors in linear time", () => {
   it.each([
     ["rgb", `rgb(${digits}!`],
     ["rgb, alpha position", `rgba(1, 2, 3, ${digits}!`],
+    ["color", `color(srgb ${digits}!`],
+    ["color, alpha position", `color(srgb 1 2 3 / ${digits}!`],
     ["hsl", `hsl(${digits}!`],
     ["hsl, alpha position", `hsl(1deg 2% 3% / ${digits}!`],
     ["hwb", `hwb(${digits}!`],
@@ -50,6 +52,7 @@ describe("Rejects oversized malformed colors in linear time", () => {
     ["exponent", `rgb(1e${digits}!`],
     ["mantissa before an exponent", `rgb(${digits}e1!`],
     ["fraction before an exponent", `hsl(.${digits}e-1!`],
+    ["none followed by letters", `rgb(none${"e".repeat(LENGTH)}!`],
     ["integer and fraction", `rgb(${digits}.${digits}!`],
     ["fraction after a dot", `rgb(.${digits}.!`],
   ])(

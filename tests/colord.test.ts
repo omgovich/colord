@@ -262,6 +262,70 @@ it("Parses modern RGB functional notations", () => {
   expect(colord("rgba(0 0% 1e2%)").toHex()).toBe("#0000ff");
 });
 
+it("Parses color(srgb ...)", () => {
+  expect(colord("color(srgb 0% 0% 0%)").toRgb()).toMatchObject({ r: 0, g: 0, b: 0, a: 1 });
+  expect(colord("color(srgb 100% 50% 0%)").toRgb()).toMatchObject({ r: 255, g: 128, b: 0, a: 1 });
+  // Plain numbers go from 0 to 1
+  expect(colord("color(srgb 1 0.5 0)").toRgb()).toMatchObject({ r: 255, g: 128, b: 0, a: 1 });
+  expect(colord("color(srgb 0.2 .4 6e-1 / 0.5)").toHex()).toBe("#33669980");
+  expect(colord("color(srgb 1 0 0 / 50%)").toRgb()).toMatchObject({ r: 255, g: 0, b: 0, a: 0.5 });
+  // Numbers and percentages may be mixed, out-of-range values are clamped
+  expect(colord("color(srgb 100% 0.5 -1)").toRgb()).toMatchObject({ r: 255, g: 128, b: 0, a: 1 });
+  expect(colord("color(srgb 2 150% 0)").toHex()).toBe("#ffff00");
+  expect(colord("  COLOR( SRGB  1 1 1 )").toHex()).toBe("#ffffff");
+  expect(getFormat("color(srgb 1 0 0)")).toBe("rgb");
+});
+
+it("Rejects malformed color() functions", () => {
+  expect(colord("color(srgb 1 0)").isValid()).toBe(false);
+  expect(colord("color(srgb 1 0 0 0)").isValid()).toBe(false);
+  expect(colord("color(srgb, 1, 0, 0)").isValid()).toBe(false);
+  expect(colord("color(srgb1 0 0)").isValid()).toBe(false);
+  expect(colord("color(1 0 0)").isValid()).toBe(false);
+  expect(colord("color(srgb-linear 1 0 0)").isValid()).toBe(false);
+  expect(colord("color(display-p3 1 0 0)").isValid()).toBe(false);
+  expect(colord("colorsrgb 1 0 0").isValid()).toBe(false);
+  expect(colord("color(srgb 1 0 0").isValid()).toBe(false);
+});
+
+it("Reads `none` as 0", () => {
+  expect(colord("rgb(128 none none)").toRgb()).toMatchObject({ r: 128, g: 0, b: 0, a: 1 });
+  expect(colord("rgb(none 50% none / 50%)").toRgb()).toMatchObject({ r: 0, g: 128, b: 0, a: 0.5 });
+  expect(colord("rgba(none none 255 / none)").toRgb()).toMatchObject({ r: 0, g: 0, b: 255, a: 0 });
+  expect(colord("rgb( NONE  None nOnE )").toRgb()).toMatchObject({ r: 0, g: 0, b: 0, a: 1 });
+  expect(colord("hsl(none none none)").toRgb()).toMatchObject({ r: 0, g: 0, b: 0, a: 1 });
+  expect(colord("hsl(none 100% 50%)").toRgb()).toMatchObject({ r: 255, g: 0, b: 0, a: 1 });
+  expect(colord("hsl(120 none 50%)").toRgb()).toMatchObject({ r: 128, g: 128, b: 128, a: 1 });
+  expect(colord("hsl(120deg 100% none / 50%)").toRgb()).toMatchObject({ r: 0, g: 0, b: 0, a: 0.5 });
+  expect(colord("color(srgb none 1 none / none)").toRgb()).toMatchObject({
+    r: 0,
+    g: 255,
+    b: 0,
+    a: 0,
+  });
+});
+
+it("Rejects `none` with a unit or where it is not allowed", () => {
+  // A missing component has no unit
+  expect(colord("rgb(none% 0 0)").isValid()).toBe(false);
+  expect(colord("rgb(0 none% 0)").isValid()).toBe(false);
+  expect(colord("rgb(0 0 0 / none%)").isValid()).toBe(false);
+  expect(colord("hsl(nonedeg 50% 50%)").isValid()).toBe(false);
+  expect(colord("hsl(noneturn 50% 50%)").isValid()).toBe(false);
+  expect(colord("hsl(0 none% 50%)").isValid()).toBe(false);
+  expect(colord("color(srgb none% 0 0)").isValid()).toBe(false);
+  expect(colord("rgb(nonee 0 0)").isValid()).toBe(false);
+  expect(colord("rgb(none1 0 0)").isValid()).toBe(false);
+  expect(colord("rgb(none0 0)").isValid()).toBe(false);
+  expect(colord("rgb(+none 0 0)").isValid()).toBe(false);
+  // `none` is for the space-separated syntax only, the legacy comma one does not know it
+  expect(colord("rgb(none, 0, 0)").isValid()).toBe(false);
+  expect(colord("rgba(0, 0, 0, none)").isValid()).toBe(false);
+  expect(colord("hsl(none, 0%, 0%)").isValid()).toBe(false);
+  expect(colord("hsla(0, 0%, 0%, none)").isValid()).toBe(false);
+  expect(colord("none").isValid()).toBe(false);
+});
+
 it("Parses modern HSL functional notations", () => {
   expect(colord("hsl(120deg 100% 50%)").toHsl()).toMatchObject({ h: 120, s: 100, l: 50, a: 1 });
   expect(colord("hsl(10deg 20% 30% / 0.1)").toHsl()).toMatchObject({ h: 10, s: 20, l: 30, a: 0.1 });
