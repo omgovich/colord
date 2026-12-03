@@ -151,7 +151,7 @@ describe("cmyk", () => {
   });
 
   it("Rounds a key that is exactly half up", () => {
-    // hsv(0 0% 98.5%) is rgb(251.175 251.175 251.175), whose k came out as 1.4999999999999902
+    // { h: 0, s: 0, v: 98.5 } is rgb(251.175 251.175 251.175), whose k came out as 1.4999999999999902
     expect(colord({ h: 0, s: 0, v: 98.5 }).toCmyk()).toMatchObject({ k: 2 });
     expect(colord("rgb(251.175 251.175 251.175)").toCmykString()).toBe("device-cmyk(0% 0% 0% 2%)");
 
