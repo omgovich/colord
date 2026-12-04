@@ -31,13 +31,13 @@ export const parseRgbaString = (input: string): RgbaColor | null => {
 
   // color(srgb ...) takes plain numbers from 0 to 1. Only "color(" has its bracket at index 5,
   // which is cheaper to check than running a regex
-  const scale = input[5] == "(" ? 255 : 1;
+  const numberUnit = input[5] == "(" ? 1 / 255 : 1;
 
   // `Number("none")` is NaN, which clampRgba turns into 0
   return clampRgba({
-    r: match[2] ? Number(match[1]) / (100 / 255) : Number(match[1]) * scale,
-    g: match[4] ? Number(match[3]) / (100 / 255) : Number(match[3]) * scale,
-    b: match[6] ? Number(match[5]) / (100 / 255) : Number(match[5]) * scale,
+    r: Number(match[1]) / (match[2] ? 100 / 255 : numberUnit),
+    g: Number(match[3]) / (match[4] ? 100 / 255 : numberUnit),
+    b: Number(match[5]) / (match[6] ? 100 / 255 : numberUnit),
     a: match[7] === undefined ? 1 : Number(match[7]) / (match[8] ? 100 : 1),
   });
 };
