@@ -136,6 +136,9 @@ colord("hsl(90deg 100% 100% / 50%)");
 colord("hsl(0.25turn 100% 100% / 50%)");
 colord("hsl(90 100 100)"); // plain numbers work as percentages
 colord("rgb(1e2 2.55e2 0 / 5e-1)"); // scientific notation
+colord("rgb(255 none none)"); // "none" is a missing component, read as 0
+colord("hsl(none 100% 50%)");
+colord("color(srgb 1 0.5 0 / 50%)"); // numbers go from 0 to 1, percentages from 0% to 100%
 
 // Object input examples
 colord({ r: 255, g: 255, b: 255 });
