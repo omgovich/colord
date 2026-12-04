@@ -284,10 +284,14 @@ it("Rejects malformed color() functions", () => {
   expect(colord("color(srgb, 1, 0, 0)").isValid()).toBe(false);
   expect(colord("color(srgb1 0 0)").isValid()).toBe(false);
   expect(colord("color(1 0 0)").isValid()).toBe(false);
-  expect(colord("color(srgb-linear 1 0 0)").isValid()).toBe(false);
-  expect(colord("color(display-p3 1 0 0)").isValid()).toBe(false);
   expect(colord("colorsrgb 1 0 0").isValid()).toBe(false);
   expect(colord("color(srgb 1 0 0").isValid()).toBe(false);
+});
+
+it("Does not parse color() spaces other than srgb yet", () => {
+  // Valid CSS, but these need their own conversions, not just a scale
+  expect(colord("color(srgb-linear 1 0 0)").isValid()).toBe(false);
+  expect(colord("color(display-p3 1 0 0)").isValid()).toBe(false);
 });
 
 it("Reads `none` as 0", () => {
