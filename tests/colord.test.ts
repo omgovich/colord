@@ -263,6 +263,8 @@ it("Parses modern RGB functional notations", () => {
 });
 
 it("Parses color(srgb ...)", () => {
+  // Black is also what an invalid string gives, so check that it parsed
+  expect(colord("color(srgb 0% 0% 0%)").isValid()).toBe(true);
   expect(colord("color(srgb 0% 0% 0%)").toRgb()).toMatchObject({ r: 0, g: 0, b: 0, a: 1 });
   expect(colord("color(srgb 100% 50% 0%)").toRgb()).toMatchObject({ r: 255, g: 128, b: 0, a: 1 });
   // Plain numbers go from 0 to 1
@@ -292,7 +294,9 @@ it("Reads `none` as 0", () => {
   expect(colord("rgb(128 none none)").toRgb()).toMatchObject({ r: 128, g: 0, b: 0, a: 1 });
   expect(colord("rgb(none 50% none / 50%)").toRgb()).toMatchObject({ r: 0, g: 128, b: 0, a: 0.5 });
   expect(colord("rgba(none none 255 / none)").toRgb()).toMatchObject({ r: 0, g: 0, b: 255, a: 0 });
+  expect(colord("rgb( NONE  None nOnE )").isValid()).toBe(true);
   expect(colord("rgb( NONE  None nOnE )").toRgb()).toMatchObject({ r: 0, g: 0, b: 0, a: 1 });
+  expect(colord("hsl(none none none)").isValid()).toBe(true);
   expect(colord("hsl(none none none)").toRgb()).toMatchObject({ r: 0, g: 0, b: 0, a: 1 });
   expect(colord("hsl(none 100% 50%)").toRgb()).toMatchObject({ r: 255, g: 0, b: 0, a: 1 });
   expect(colord("hsl(120 none 50%)").toRgb()).toMatchObject({ r: 128, g: 128, b: 128, a: 1 });

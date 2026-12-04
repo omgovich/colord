@@ -29,8 +29,9 @@ export const parseRgbaString = (input: string): RgbaColor | null => {
 
   if (!match) return null;
 
-  // color(srgb ...) takes plain numbers from 0 to 1
-  const scale = /^c/i.test(input) ? 255 : 1;
+  // color(srgb ...) takes plain numbers from 0 to 1. Only "color(" has its bracket at index 5,
+  // which is cheaper to check than running a regex
+  const scale = input[5] == "(" ? 255 : 1;
 
   // `Number("none")` is NaN, which clampRgba turns into 0
   return clampRgba({
