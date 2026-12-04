@@ -29,9 +29,10 @@ export const parseRgbaString = (input: string): RgbaColor | null => {
 
   if (!match) return null;
 
-  // `Number("none")` is NaN, which clampRgba turns into 0
-  const scale = !commaMatch && /^c/i.test(input) ? 255 : 1;
+  // color(srgb ...) takes plain numbers from 0 to 1
+  const scale = /^c/i.test(input) ? 255 : 1;
 
+  // `Number("none")` is NaN, which clampRgba turns into 0
   return clampRgba({
     r: match[2] ? Number(match[1]) / (100 / 255) : Number(match[1]) * scale,
     g: match[4] ? Number(match[3]) / (100 / 255) : Number(match[3]) * scale,
