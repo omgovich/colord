@@ -1252,3 +1252,40 @@ describe("oklch", () => {
     expect(getFormat({ l: 0.628, c: 0.2577, h: 29.23, ok: true })).toBe("oklch");
   });
 });
+
+describe("`none` in plugin color functions", () => {
+  extend([cmykPlugin, hwbPlugin, labPlugin, lchPlugin, oklabPlugin, oklchPlugin]);
+
+  // CSS Color 4 § 4.4: a missing component behaves as a zero value in its unit (0, 0% or 0deg)
+  it.each([
+    ["hwb(none 20% 30%)", "hwb(0 20% 30%)"],
+    ["hwb(120 none none / none)", "hwb(120 0% 0% / 0)"],
+    ["lab(none 20 30)", "lab(0 20 30)"],
+    ["lab(50% none none)", "lab(50% 0 0)"],
+    ["lab(50% 20 30 / none)", "lab(50% 20 30 / 0)"],
+    ["lch(50% none 120)", "lch(50% 0 120)"],
+    ["lch(none 30 none / none)", "lch(0 30 0 / 0)"],
+    ["oklab(0.5 none none)", "oklab(0.5 0 0)"],
+    ["oklab(none 0.1 -0.1 / none)", "oklab(0 0.1 -0.1 / 0)"],
+    ["oklch(0.6 none 120)", "oklch(0.6 0 120)"],
+    ["oklch(none 0.1 none / none)", "oklch(0 0.1 0 / 0)"],
+    ["OKLCH(0.6 NONE None)", "oklch(0.6 0 0)"],
+    ["device-cmyk(none 50% none 10%)", "device-cmyk(0 50% 0 10%)"],
+    ["device-cmyk(0.1 0.2 0.3 0.4 / none)", "device-cmyk(0.1 0.2 0.3 0.4 / 0)"],
+  ])("Reads %s as %s", (input, zero) => {
+    expect(colord(input).isValid()).toBe(true);
+    expect(colord(input).toRgb()).toEqual(colord(zero).toRgb());
+  });
+
+  it("Rejects `none` with a unit or a sign", () => {
+    expect(colord("hwb(nonedeg 20% 30%)").isValid()).toBe(false);
+    expect(colord("hwb(0 none% 30%)").isValid()).toBe(false);
+    expect(colord("lab(none% 0 0)").isValid()).toBe(false);
+    expect(colord("lab(50% 0 0 / none%)").isValid()).toBe(false);
+    expect(colord("lch(50% 30 nonedeg)").isValid()).toBe(false);
+    expect(colord("lch(+none 30 0)").isValid()).toBe(false);
+    expect(colord("oklab(0.5 none% 0)").isValid()).toBe(false);
+    expect(colord("oklch(0.5 0.1 noneturn)").isValid()).toBe(false);
+    expect(colord("device-cmyk(none% 0 0 0)").isValid()).toBe(false);
+  });
+});
