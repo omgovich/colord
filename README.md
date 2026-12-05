@@ -969,6 +969,7 @@ colord("#ffffff").toCmyk(); // { c: 0, m: 0, y: 0, k: 0, a: 1 }
 colord("#999966").toCmykString(); // "device-cmyk(0% 0% 33% 40%)"
 colord({ c: 0, m: 0, y: 0, k: 100, a: 1 }).toHex(); // "#000000"
 colord("device-cmyk(0% 61% 72% 0% / 50%)").toHex(); // "#ff634780"
+colord("device-cmyk(0% 61% 72% none)").toHex(); // "#ff6347", "none" is read as 0
 ```
 
 </details>
@@ -1013,6 +1014,7 @@ colord("#003366").toHwbString(); // "hwb(210 0% 60%)"
 colord({ h: 60, w: 40, b: 40 }).toHex(); // "#999966"
 colord("hwb(210 0% 60% / 50%)").toHex(); // "#00336680"
 colord("hwb(210 0 60)").toHex(); // "#003366"
+colord("hwb(210 none 60%)").toHex(); // "#003366", "none" is read as 0
 ```
 
 </details>
@@ -1032,6 +1034,7 @@ extend([labPlugin]);
 
 colord({ l: 54.29, a: 80.81, b: 69.89 }).toHex(); // "#ff0000"
 colord("lab(54.29 80.81 69.89)").toHex(); // "#ff0000"
+colord("lab(54.29 80.81 none)").toHex(); // "#f51186", "none" is read as 0
 colord("#ffffff").toLab(); // { l: 100, a: 0, b: 0, alpha: 1 }
 colord("#33221180").toLabString(); // "lab(15.05 6.68 14.59 / 0.5)"
 
@@ -1054,6 +1057,7 @@ extend([lchPlugin]);
 
 colord({ l: 100, c: 0, h: 0 }).toHex(); // "#ffffff"
 colord("lch(47.99% 31.69 196.45)").toHex(); // "#008080"
+colord("lch(47.99% none 196.45)").toHex(); // "#727272", "none" is read as 0
 
 colord("#646464").toLch(); // { l: 42.37, c: 0, h: 0, a: 1 }
 colord("#646464").alpha(0.5).toLchString(); // "lch(42.37% 0 0 / 0.5)"
@@ -1152,6 +1156,7 @@ import oklabPlugin from "colord/plugins/oklab";
 extend([oklabPlugin]);
 
 colord("oklab(0.628 0.2249 0.1258)").toHex(); // "#ff0000"
+colord("oklab(0.628 none none)").toHex(); // "#888888", "none" is read as 0
 colord({ l: 0.628, a: 0.2249, b: 0.1258, ok: true }).toHex(); // "#ff0000"
 
 colord("#ffffff").toOklab(); // { l: 1, a: 0, b: 0, alpha: 1, ok: true }
@@ -1174,6 +1179,7 @@ import oklchPlugin from "colord/plugins/oklch";
 extend([oklchPlugin]);
 
 colord("oklch(0.5 0.2 240)").toHex(); // "#0069c7"
+colord("oklch(0.5 0.2 none)").toHex(); // "#b4065f", "none" is read as 0
 colord({ l: 0.5431, c: 0.09271, h: 194.77, ok: true }).toHex(); // "#008080"
 
 colord("#008080").toOklch(); // { l: 0.5431, c: 0.09271, h: 194.77, a: 1, ok: true }
