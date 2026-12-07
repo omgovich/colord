@@ -53,6 +53,8 @@ describe("Rejects oversized malformed colors in linear time", () => {
     ["mantissa before an exponent", `rgb(${digits}e1!`],
     ["fraction before an exponent", `hsl(.${digits}e-1!`],
     ["none followed by letters", `rgb(none${"e".repeat(LENGTH)}!`],
+    ["none before a hue", `oklch(none none none${"e".repeat(LENGTH)}!`],
+    ["none in device-cmyk", `device-cmyk(none none none none / ${digits}!`],
     ["integer and fraction", `rgb(${digits}.${digits}!`],
     ["fraction after a dot", `rgb(.${digits}.!`],
   ])(

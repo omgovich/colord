@@ -3,9 +3,9 @@ import { parseHue } from "../helpers";
 import { clampLcha, rgbaToLcha, lchaToRgba, roundLcha } from "./lch";
 
 // The only valid LCH syntax
-// lch() = lch( [<percentage> | <number>] [<percentage> | <number>] <hue> [ / <alpha-value> ]? )
-// 100% equals 100 for lightness and 150 for chroma
-const lchaMatcher = /^lch\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)%?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(%)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(deg|rad|grad|turn)?\s*(?:\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(%)?\s*)?\)$/i;
+// lch() = lch( [<percentage> | <number> | none]{2} [<hue> | none] [ / [<alpha-value> | none] ]? )
+// 100% equals 100 for lightness and 150 for chroma. `none` is a missing component, read as 0
+const lchaMatcher = /^lch\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))%?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(deg|rad|grad|turn)?\s*(?:\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s*)?\)$/i;
 
 /**
  * Parses a valid LCH CSS color function/string
@@ -18,7 +18,8 @@ export const parseLchaString = (input: string): RgbaColor | null => {
 
   const lcha = clampLcha({
     l: Number(match[1]),
-    c: Number(match[2]) * (match[3] ? 1.5 : 1),
+    // Clamping lets the NaN of `none` through for chroma, so it is turned into 0 here
+    c: (Number(match[2]) || 0) * (match[3] ? 1.5 : 1),
     h: parseHue(match[4], match[5]),
     a: match[6] === undefined ? 1 : Number(match[6]) / (match[7] ? 100 : 1),
   });
