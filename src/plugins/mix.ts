@@ -37,7 +37,8 @@ const mixPlugin: Plugin = (ColordClass): void => {
   ColordClass.prototype.mix = function (color2, ratio = 0.5, space) {
     const instance2 = color2 instanceof ColordClass ? color2 : new ColordClass(color2);
 
-    // Preserve the original channels before rounding or converting to LAB.
+    // The endpoints come back as they are: `toRgb()` would round the channels,
+    // and the LAB round trip adds noise (issue #158)
     if (ratio === 0 || ratio === 1) return new ColordClass((ratio ? instance2 : this).rgba);
 
     const mixture = mix(this.toRgb(), instance2.toRgb(), ratio, space);
