@@ -1,3 +1,17 @@
+## 2.15.0
+
+### Minor Changes
+
+- New: parse `color(srgb ...)` and read `none` as 0 in the space-separated `rgb()` and `hsl()` ❤️ [@Mittalnew](https://github.com/Mittalnew)
+
+### Patch Changes
+
+- Fix: `toCmyk()` rounds a key that is exactly half up, so `hsl(0 0% 98.5%)` gives `k: 2`, not `k: 1`
+- Fix: `contrast()` and `isReadable()` give the same result whichever color of the pair comes first: only the second color used to be rounded to 8-bit channels ❤️ [@mokshupadhyay](https://github.com/mokshupadhyay)
+- Fix: `toHsl()`, `toHsv()` and `toHwb()` round a lightness, value, whiteness or blackness that is exactly half up, so `hsl(0 0% 0.5%)` gives `l: 1`, not `l: 0` ❤️ [@samipuro](https://github.com/samipuro)
+- Fix: `mix()` at a ratio of `0` or `1` returns the color unrounded, so `.mix("#fff", 0).darken(0.1)` gives the same result as `.darken(0.1)` ❤️ [@tgolob](https://github.com/tgolob)
+- Fix: `toName({ closest: true })` parses the CSS color keywords once instead of on every call, which makes it about 7 times faster ❤️ [@bardrop](https://github.com/bardrop)
+
 ## 2.14.1
 
 ### Patch Changes
