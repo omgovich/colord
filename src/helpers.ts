@@ -24,10 +24,13 @@ export const floor = (number: number, digits = 0, base = Math.pow(10, digits)): 
  *
  * The factors are spelled out instead of calling `round`, which recomputes
  * `Math.pow(10, digits)` on every call, and this runs on the way out of every model.
+ *
+ * The 1e-9 clears the float noise that leaves an exact half such as 0.0145 (1.45%) as
+ * 0.014499999999999999, which would round down. An 8-bit ratio is never that close to a half.
  */
 export const roundAlpha = (alpha: number): number => {
   const short = Math.round(alpha * 100) / 100;
-  return Math.round(short * 255) === alpha * 255 ? short : Math.round(alpha * 1000) / 1000;
+  return Math.round(short * 255) === alpha * 255 ? short : Math.round(alpha * 1000 + 1e-9) / 1000;
 };
 
 /**
