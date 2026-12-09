@@ -726,6 +726,27 @@ it("Produces alpha values with up to 3 digits after the decimal point", () => {
   expect(colord("hsla(0, 0%, 0%, 0.999)").toRgbString()).toBe("rgba(0, 0, 0, 0.999)");
 });
 
+it("Rounds an alpha that is exactly half up", () => {
+  // 1.45% is 1.45 / 100, which comes out as 0.014499999999999999,
+  // and the number 0.5005 is stored as 0.50049999999999994
+  expect(colord("rgb(0 0 0 / 1.45%)").alpha()).toBe(0.015);
+  expect(colord("rgba(0, 0, 0, 0.5005)").toRgbString()).toBe("rgba(0, 0, 0, 0.501)");
+  expect(colord({ h: 0, s: 0, l: 0, a: 0.5005 }).toHsl().a).toBe(0.501);
+
+  // Every alpha from 0.0005 to 0.9995 in steps of 0.001, as a number and as a percentage
+  const wrong: string[] = [];
+  for (let x = 0; x < 1000; x++) {
+    const number = ((x + 0.5) / 1000).toFixed(4);
+    const percent = ((x + 0.5) / 10).toFixed(2) + "%";
+    for (const input of [`rgba(0, 0, 0, ${number})`, `rgb(0 0 0 / ${percent})`]) {
+      const alpha = colord(input).alpha();
+      if (alpha !== (x + 1) / 1000) wrong.push(`${input} gave ${alpha}`);
+    }
+  }
+
+  expect(wrong.slice(0, 10)).toEqual([]);
+});
+
 it("Gets a hue value", () => {
   expect(colord("#000").hue()).toBe(0);
   expect(colord("hsl(90, 50%, 50%)").hue()).toBe(90);
