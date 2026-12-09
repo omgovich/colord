@@ -65,8 +65,8 @@ export class Colord {
 
   /**
    * Returns the hexadecimal representation of a color.
-   * When the alpha channel value of the color is less than 1,
-   * it outputs #rrggbbaa format instead of #rrggbb.
+   * When the color is translucent, it outputs #rrggbbaa format instead of #rrggbb.
+   * An alpha of about 0.998 and above gives the byte ff and counts as opaque.
    */
   public toHex(): string {
     return rgbaToHex(this.rgba);

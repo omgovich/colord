@@ -413,9 +413,9 @@ it("Parses and serializes every HEX digit exactly", () => {
   expect(colord("rgba(0, 0, 0, 0.999)").toHex()).toBe("#000000"); // byte 255 is opaque
   expect(colord("rgba(0, 0, 0, 0.999)").isEqual("#000")).toBe(true);
   for (let x = 0; x <= 10000; x++) {
-    const alpha = x / 10000;
-    const byte = Math.round(alpha * 255 + 1e-9);
-    const hex = colord({ r: 0, g: 0, b: 0, a: alpha }).toHex();
+    // x / 10000 * 255 rounded half up, in integers, so float noise can't hide here
+    const byte = Math.floor((x * 255 + 5000) / 10000);
+    const hex = colord({ r: 0, g: 0, b: 0, a: x / 10000 }).toHex();
     if (byte < 255) expect(hex).toBe(`#000000${byte.toString(16).padStart(2, "0")}`);
     else expect(hex).toBe("#000000");
   }

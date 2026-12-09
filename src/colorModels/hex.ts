@@ -1,6 +1,5 @@
 import { RgbaColor } from "../types";
 import { clamp, round } from "../helpers";
-import { roundRgba } from "./rgb";
 
 const hexMatcher = /^#([0-9a-f]{3,8})$/i;
 
@@ -67,8 +66,8 @@ for (let byte = 0; byte < 256; byte++) {
   hexBytes.push((byte < 16 ? "0" : "") + byte.toString(16));
 }
 
-/** Formats an already rounded channel value (e.g. 128) as a hexadecimal byte (e.g. "80") */
-const format = (byte: number): string => hexBytes[clamp(byte, 0, 255)];
+/** Formats a channel value (e.g. 127.6) as a hexadecimal byte (e.g. "80") */
+const format = (byte: number): string => hexBytes[clamp(round(byte), 0, 255)];
 
 /**
  * Converts RGBA object to Hex6 or (if it has alpha channel) Hex8 string.
@@ -76,11 +75,11 @@ const format = (byte: number): string => hexBytes[clamp(byte, 0, 255)];
  * The alpha byte is the one nearest to the stored alpha, the same byte browsers paint and
  * other libraries print. Taking it from the alpha rounded for output (0.0686 → 0.069 → 17.6)
  * would land on the neighbour byte for about 6% of alphas with more than three digits.
- * The 1e-9: an exact half such as 0.1 (25.5) can come out as 25.499999999999996 and round down.
- * An alpha whose byte is 255 is opaque, so it gets no alpha pair.
+ * The 1e-9: a computed alpha such as 1 - 0.9 gives 25.499999999999993 instead of 25.5 and
+ * would round down. An alpha from 254.5 up rounds to the byte 255, which is opaque, so it gets
+ * no alpha pair.
  */
-export const rgbaToHex = (rgba: RgbaColor): string => {
-  const { r, g, b } = roundRgba(rgba);
-  const alpha = round(rgba.a * 255 + 1e-9);
-  return "#" + format(r) + format(g) + format(b) + (alpha < 255 ? format(alpha) : "");
+export const rgbaToHex = ({ r, g, b, a }: RgbaColor): string => {
+  const alpha = a * 255 + 1e-9;
+  return "#" + format(r) + format(g) + format(b) + (alpha < 254.5 ? format(alpha) : "");
 };
