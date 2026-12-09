@@ -70,9 +70,17 @@ for (let byte = 0; byte < 256; byte++) {
 /** Formats an already rounded channel value (e.g. 128) as a hexadecimal byte (e.g. "80") */
 const format = (byte: number): string => hexBytes[clamp(byte, 0, 255)];
 
-/** Converts RGBA object to Hex6 or (if it has alpha channel) Hex8 string */
+/**
+ * Converts RGBA object to Hex6 or (if it has alpha channel) Hex8 string.
+ *
+ * The alpha byte is the one nearest to the stored alpha, the same byte browsers paint and
+ * other libraries print. Taking it from the alpha rounded for output (0.0686 → 0.069 → 17.6)
+ * would land on the neighbour byte for about 6% of alphas with more than three digits.
+ * The 1e-9: an exact half such as 0.1 (25.5) can come out as 25.499999999999996 and round down.
+ * An alpha whose byte is 255 is opaque, so it gets no alpha pair.
+ */
 export const rgbaToHex = (rgba: RgbaColor): string => {
-  const { r, g, b, a } = roundRgba(rgba);
-  const alphaHex = a < 1 ? format(round(a * 255)) : "";
-  return "#" + format(r) + format(g) + format(b) + alphaHex;
+  const { r, g, b } = roundRgba(rgba);
+  const alpha = round(rgba.a * 255 + 1e-9);
+  return "#" + format(r) + format(g) + format(b) + (alpha < 255 ? format(alpha) : "");
 };
