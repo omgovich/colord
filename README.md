@@ -1258,7 +1258,16 @@ findReadableOn("#3b82f6", "#ffffff"); // "#3873d9"
 
 Shades end with black and tints end with white, and one of them always meets AA, so `findReadableOn` always finds a color. For AAA it can return `undefined`.
 
-Contrast ignores alpha, so these recipes expect opaque colors. For a translucent color, mix it with the background first.
+Contrast ignores alpha, so these recipes expect opaque colors. For translucent text on an opaque background, use the text's alpha as the mixing ratio. Pass `"rgb"` because the default `"lab"` mix produces a different color.
+
+```js
+const background = colord("#fff");
+const text = colord("rgba(0, 0, 0, 0.5)");
+const visible = background.mix(text.alpha(1), text.alpha(), "rgb");
+
+visible.contrast(background); // 3.97
+visible.isReadable(background); // false
+```
 
 </details>
 
