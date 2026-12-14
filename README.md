@@ -898,8 +898,9 @@ Converts a color to its shortest string representation.
 ```js
 import { colord, extend } from "colord";
 import minifyPlugin from "colord/plugins/minify";
+import namesPlugin from "colord/plugins/names";
 
-extend([minifyPlugin]);
+extend([minifyPlugin, namesPlugin]);
 
 colord("black").minify(); // "#000"
 colord("#112233").minify(); // "#123"
@@ -1069,8 +1070,9 @@ A plugin adding color string minification utilities.
 ```js
 import { colord, extend } from "colord";
 import minifyPlugin from "colord/plugins/minify";
+import namesPlugin from "colord/plugins/names";
 
-extend([minifyPlugin]);
+extend([minifyPlugin, namesPlugin]);
 
 colord("black").minify(); // "#000"
 colord("#112233").minify(); // "#123"
