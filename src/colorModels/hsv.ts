@@ -64,10 +64,13 @@ export const hsvaToRgba = ({ h, s, v, a }: HsvaColor): RgbaColor => {
   // 127.49999999999999, which would round down. They keep every 8-bit value and its halves intact.
   const channel = (ratio: number) => Math.round(ratio * 255e9) / 1e9 + 0;
 
+  // One table serves all three channels: green reads it 4 places on, blue 2 places on
+  const table = [v, c, b, b, d, v, v, c, b, b];
+
   return {
-    r: channel([v, c, b, b, d, v][module]),
-    g: channel([d, v, v, c, b, b][module]),
-    b: channel([b, b, d, v, v, c][module]),
+    r: channel(table[module]),
+    g: channel(table[module + 4]),
+    b: channel(table[module + 2]),
     a: a,
   };
 };
