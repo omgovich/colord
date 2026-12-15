@@ -877,6 +877,11 @@ describe("names", () => {
     expect(colord("rgba(255, 255, 255, 0)").toName()).toBeUndefined();
   });
 
+  it("Names a color whose alpha byte is ff, like its HEX", () => {
+    expect(colord("rgba(255, 0, 0, 0.999)").toName()).toBe("red");
+    expect(colord("rgba(255, 0, 0, 0.998)").toName()).toBeUndefined();
+  });
+
   it("Works properly in pair with the built-in validation", () => {
     expect(colord("transparent").isValid()).toBe(true);
     expect(colord("red").isValid()).toBe(true);

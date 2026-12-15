@@ -175,7 +175,7 @@ getFormat("WUT?"); // undefined
 <details>
   <summary><b><code>.toHex()</code></b></summary>
 
-Returns the [hexadecimal representation](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value#rgb_colors) of a color. When the alpha channel value of the color is less than 1, it outputs `#rrggbbaa` format instead of `#rrggbb`.
+Returns the [hexadecimal representation](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value#rgb_colors) of a color. When the color is translucent, it outputs `#rrggbbaa` format instead of `#rrggbb`. The alpha byte is the one nearest to the alpha, so an alpha of about 0.998 and above gives `ff` and counts as opaque.
 
 ```js
 colord("rgb(0, 255, 0)").toHex(); // "#00ff00"
