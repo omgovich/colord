@@ -1,5 +1,5 @@
 ---
-"colord": patch
+"colord": minor
 ---
 
-Fix: `mix()` and the palettes mix translucent colors with premultiplied alpha, like CSS `color-mix()`, so a transparent color adds no color to the mixture ❤️ [@slaymed](https://github.com/slaymed)
+Mix translucent colors with premultiplied alpha in `mix()`, `tints()`, `shades()` and `tones()`, as CSS `color-mix()` does, so a more transparent color adds less of its color and results change when the two colors differ in opacity ❤️ [@slaymed](https://github.com/slaymed)

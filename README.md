@@ -630,7 +630,7 @@ In contrast to other libraries that perform RGB values mixing, Colord mixes colo
 
 Pass `"rgb"` as the third argument to interpolate RGB channels instead. This mode matches the way browsers and design tools (such as Figma) composite translucent layers: mixing a background with an overlay color at the overlay's opacity gives the same result as alpha compositing.
 
-Translucent colors are mixed with premultiplied alpha, the way CSS `color-mix()` does it, so a more transparent color adds less of its color to the mixture.
+Translucent colors are mixed with premultiplied alpha, the way CSS `color-mix()` does it, so a more transparent color adds less of its color to the mixture. The same goes for `.tints()`, `.shades()` and `.tones()`: the palette of a translucent color moves faster toward its opaque end.
 
 → [Online demo](https://3cg7o.csb.app/)
 

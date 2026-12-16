@@ -14,8 +14,8 @@ export const mix = (
   // That equals a plain interpolation weighted toward the more opaque color,
   // so a fully transparent color adds no color of its own
   // https://www.w3.org/TR/css-color-4/#interpolation-alpha
-  // A mixed alpha of 0 or less (two transparent colors, or a ratio outside 0..1) keeps the plain
-  // ratio, as before. The spec turns two transparent colors into transparent black instead
+  // A mixed alpha of 0 or less (two transparent colors, or a ratio outside 0..1) uses the plain
+  // ratio. The spec gives transparent black there; the result is invisible either way
   const weight = alpha > 0 ? (rgba2.a * ratio) / alpha : ratio;
   const interpolate = (start: number, end: number): number => start + (end - start) * weight;
 
