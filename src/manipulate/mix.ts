@@ -9,7 +9,15 @@ export const mix = (
   ratio: number,
   space?: MixingColorSpace
 ): RgbaColor => {
-  const interpolate = (start: number, end: number): number => start + (end - start) * ratio;
+  const alpha = rgba1.a + (rgba2.a - rgba1.a) * ratio;
+  // CSS Color 4 mixes channels premultiplied by alpha, then divides them by the mixed alpha.
+  // That equals a plain interpolation weighted toward the more opaque color,
+  // so a fully transparent color adds no color of its own
+  // https://www.w3.org/TR/css-color-4/#interpolation-alpha
+  // A mixed alpha of 0 or less (two transparent colors, or a ratio outside 0..1) keeps the plain
+  // ratio, as before. The spec turns two transparent colors into transparent black instead
+  const weight = alpha > 0 ? (rgba2.a * ratio) / alpha : ratio;
+  const interpolate = (start: number, end: number): number => start + (end - start) * weight;
 
   // RGB interpolation matches the alpha compositing of browsers and design tools.
   // Identical RGB channels skip the LAB round trip too, so only alpha changes
@@ -23,7 +31,7 @@ export const mix = (
       r: channel(rgba1.r, rgba2.r),
       g: channel(rgba1.g, rgba2.g),
       b: channel(rgba1.b, rgba2.b),
-      a: interpolate(rgba1.a, rgba2.a),
+      a: alpha,
     };
   }
 
@@ -34,7 +42,7 @@ export const mix = (
     l: interpolate(laba1.l, laba2.l),
     a: interpolate(laba1.a, laba2.a),
     b: interpolate(laba1.b, laba2.b),
-    alpha: interpolate(laba1.alpha, laba2.alpha),
+    alpha,
   });
 
   return labaToRgba(mixture);
