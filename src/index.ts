@@ -22,5 +22,7 @@ export {
   RgbaColor,
   XyzColor,
   XyzaColor,
+  CmykColor,
+  CmykaColor,
   AnyColor,
 } from "./types";

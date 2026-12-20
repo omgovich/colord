@@ -1347,3 +1347,5 @@ import { RgbColor, RgbaColor, HslColor, HslaColor, HsvColor, HsvaColor } from "c
 const foo: HslColor = { h: 0, s: 0, l: 0 };
 const bar: RgbColor = { r: 0, g: 0, v: 0 }; // ERROR
 ```
+
+For CMYK, import `CmykColor` (without alpha) or `CmykaColor` (with alpha) from `"colord"`. The CMYK plugin returns `CmykaColor` from `.toCmyk()`.
