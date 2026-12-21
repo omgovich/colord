@@ -1133,6 +1133,14 @@ describe("oklch", () => {
     expect(colord("#f569a0").toOklch().h).toBe(358.14);
   });
 
+  it("Takes the chroma and hue from the unrounded OKLab axes", () => {
+    // Reference values from the CSS Color 4 sample code: #00006c has the chroma 0.166405105,
+    // #100f0f the hue 17.320472 and #0e0e0d the hue 106.625495
+    expect(colord("#00006c").toOklch().c).toBe(0.16641);
+    expect(colord("#100f0f").toOklch().h).toBe(17.32);
+    expect(colord("#0e0e0d").toOklchString()).toBe("oklch(0.1633 0.00206 106.63)");
+  });
+
   it("Parses OKLCH color object", () => {
     // Reference values are cross-checked against culori
     // https://culorijs.org/color-spaces/#oklch

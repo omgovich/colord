@@ -48,10 +48,12 @@ export const parseOklcha = ({ l, c, h, a = 1, ok }: InputObject): RgbaColor | nu
 export const rgbaToOklcha = (rgba: RgbaColor): OklchaColor => {
   const laba = rgbaToOklaba(rgba);
 
-  // Round axis values to get proper values for grayscale colors.
+  // Axis values that both round to 0 at 6 decimals are the float noise of a gray, which would
+  // give it a hue. Any other color keeps its exact axes, so its chroma and hue are not rounded twice.
   // OKLab axes are ~100 times smaller than CIE LAB's, hence 6 decimals instead of 3.
-  const a = round(laba.a, 6);
-  const b = round(laba.b, 6);
+  const gray = !round(laba.a, 6) && !round(laba.b, 6);
+  const a = gray ? 0 : laba.a;
+  const b = gray ? 0 : laba.b;
 
   const hue = 180 * (Math.atan2(b, a) / Math.PI);
 
