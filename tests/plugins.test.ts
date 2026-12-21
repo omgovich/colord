@@ -637,6 +637,13 @@ describe("minify", () => {
       const minified = colord(`rgba(0,0,0,${alpha})`).minify({ alphaHex: true });
       expect(colord(minified).alpha()).toBe(alpha);
     }
+    // The same for longer alphas, whose nearest byte may not read back as the printed alpha:
+    // .0095 is byte 2, which reads back as .008, so the RGB form stays
+    expect(colord("rgba(0,0,0,.0095)").minify({ alphaHex: true })).toBe("rgba(0,0,0,.01)");
+    for (let x = 1; x < 10000; x++) {
+      const color = colord(`rgba(0,0,0,${x / 10000})`);
+      expect(colord(color.minify({ alphaHex: true })).alpha()).toBe(color.alpha());
+    }
   });
 
   it("Supports names", () => {
