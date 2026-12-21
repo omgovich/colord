@@ -637,6 +637,13 @@ describe("minify", () => {
       const minified = colord(`rgba(0,0,0,${alpha})`).minify({ alphaHex: true });
       expect(colord(minified).alpha()).toBe(alpha);
     }
+    // The same for longer alphas, whose nearest byte may not read back as the printed alpha:
+    // .0095 is byte 2, which reads back as .008, so the RGB form stays
+    expect(colord("rgba(0,0,0,.0095)").minify({ alphaHex: true })).toBe("rgba(0,0,0,.01)");
+    for (let x = 1; x < 10000; x++) {
+      const color = colord(`rgba(0,0,0,${x / 10000})`);
+      expect(colord(color.minify({ alphaHex: true })).alpha()).toBe(color.alpha());
+    }
   });
 
   it("Supports names", () => {
@@ -875,6 +882,11 @@ describe("names", () => {
     expect(colord("transparent").toHex()).toBe("#00000000");
     expect(colord("rgba(0, 0, 0, 0)").toName()).toBe("transparent");
     expect(colord("rgba(255, 255, 255, 0)").toName()).toBeUndefined();
+  });
+
+  it("Names a color whose alpha byte is ff, like its HEX", () => {
+    expect(colord("rgba(255, 0, 0, 0.999)").toName()).toBe("red");
+    expect(colord("rgba(255, 0, 0, 0.998)").toName()).toBeUndefined();
   });
 
   it("Works properly in pair with the built-in validation", () => {

@@ -406,6 +406,20 @@ it("Parses and serializes every HEX digit exactly", () => {
     if (nibble < 15) expect(colord(`#000${digit}`).toHex()).toBe(`#000000${digit}${digit}`);
   }
 
+  // The alpha byte is the one nearest to the stored alpha, not to the alpha rounded for output
+  expect(colord("rgb(0 0 0 / 6.86%)").toHex()).toBe("#00000011"); // 17.49, not 0.069 → 17.6
+  expect(colord("rgba(0, 0, 0, 0.2525)").toHex()).toBe("#00000040"); // 64.39, not 0.253 → 64.5
+  expect(colord({ r: 0, g: 0, b: 0, a: 1 - 0.9 }).toHex()).toBe("#0000001a"); // 25.5 rounds up
+  expect(colord("rgba(0, 0, 0, 0.999)").toHex()).toBe("#000000"); // byte 255 is opaque
+  expect(colord("rgba(0, 0, 0, 0.999)").isEqual("#000")).toBe(true);
+  for (let x = 0; x <= 10000; x++) {
+    // x / 10000 * 255 rounded half up, in integers, so float noise can't hide here
+    const byte = Math.floor((x * 255 + 5000) / 10000);
+    const hex = colord({ r: 0, g: 0, b: 0, a: x / 10000 }).toHex();
+    if (byte < 255) expect(hex).toBe(`#000000${byte.toString(16).padStart(2, "0")}`);
+    else expect(hex).toBe("#000000");
+  }
+
   // A HEX string with an unsupported digit count is not a color.
   expect(colord("#1").isValid()).toBe(false);
   expect(colord("#12").isValid()).toBe(false);
