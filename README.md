@@ -1266,7 +1266,42 @@ findReadableOn("#3b82f6", "#ffffff"); // "#3873d9"
 
 Shades end with black and tints end with white, and one of them always meets AA, so `findReadableOn` always finds a color. For AAA it can return `undefined`.
 
-Contrast ignores alpha, so these recipes expect opaque colors. For a translucent color, mix it with the background first.
+Contrast ignores alpha, so these recipes expect opaque colors. For a translucent color, see [Check the contrast of a translucent color](#translucent-contrast).
+
+</details>
+
+<details id="translucent-contrast">
+  <summary><b>Check the contrast of a translucent color</b></summary>
+
+Flatten a translucent color onto an opaque background before checking contrast. Use `"rgb"` to composite the RGB channels as browsers do. The default `"lab"` mix produces a different color.
+
+```js
+import { colord, extend } from "colord";
+import a11yPlugin from "colord/plugins/a11y";
+import mixPlugin from "colord/plugins/mix";
+
+extend([a11yPlugin, mixPlugin]);
+
+const flatten = (color, background) => {
+  const top = colord(color);
+  return colord(background).mix(top.alpha(1), top.alpha(), "rgb");
+};
+
+const text = "rgba(0, 0, 0, 0.5)";
+const background = "#fff";
+const visibleText = flatten(text, background);
+
+visibleText.contrast(background); // 3.97
+visibleText.isReadable(background); // false
+```
+
+If the background is translucent too, flatten it onto the opaque surface beneath it first:
+
+```js
+const card = flatten("rgba(255, 255, 255, 0.5)", "#000");
+
+flatten(text, card).contrast(card); // 2.6
+```
 
 </details>
 
