@@ -2,9 +2,10 @@ import { parseHue } from "../helpers";
 import { RgbaColor } from "../types";
 import { clampHwba, rgbaToHwba, hwbaToRgba, roundHwba } from "./hwb";
 
-// The only valid HWB syntax (whiteness and blackness may be plain numbers: 20 = 20%)
-// hwb( <hue> <percentage | number> <percentage | number> [ / <alpha-value> ]? )
-const hwbaMatcher = /^hwb\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(deg|rad|grad|turn)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)%?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)%?\s*(?:\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(%)?\s*)?\)$/i;
+// The only valid HWB syntax (whiteness and blackness may be plain numbers: 20 = 20%), where any
+// value may be `none` (a missing component, read as 0)
+// hwb( [ <hue> | none ] [ <percentage> | <number> | none ]{2} [ / [ <alpha-value> | none ] ]? )
+const hwbaMatcher = /^hwb\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(deg|rad|grad|turn)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))%?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))%?\s*(?:\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s*)?\)$/i;
 
 /**
  * Parses a valid HWB[A] CSS color function/string
