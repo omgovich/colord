@@ -1348,4 +1348,4 @@ const foo: HslColor = { h: 0, s: 0, l: 0 };
 const bar: RgbColor = { r: 0, g: 0, v: 0 }; // ERROR
 ```
 
-For CMYK, import `CmykColor` (without alpha) or `CmykaColor` (with alpha) from `"colord"`. The CMYK plugin returns `CmykaColor` from `.toCmyk()`.
+The color models added by plugins have their types too, such as `LabColor` and `LabaColor` or `CmykColor` and `CmykaColor`.

@@ -4,6 +4,8 @@ export { getFormat } from "./parse";
 export { random } from "./random";
 
 export {
+  CmykColor,
+  CmykaColor,
   HslColor,
   HslaColor,
   HsvColor,
@@ -22,7 +24,5 @@ export {
   RgbaColor,
   XyzColor,
   XyzaColor,
-  CmykColor,
-  CmykaColor,
   AnyColor,
 } from "./types";
