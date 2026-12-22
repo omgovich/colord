@@ -1347,3 +1347,5 @@ import { RgbColor, RgbaColor, HslColor, HslaColor, HsvColor, HsvaColor } from "c
 const foo: HslColor = { h: 0, s: 0, l: 0 };
 const bar: RgbColor = { r: 0, g: 0, v: 0 }; // ERROR
 ```
+
+The color models added by plugins have their types too, such as `LabColor` and `LabaColor` or `CmykColor` and `CmykaColor`.

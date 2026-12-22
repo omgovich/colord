@@ -4,6 +4,8 @@ export { getFormat } from "./parse";
 export { random } from "./random";
 
 export {
+  CmykColor,
+  CmykaColor,
   HslColor,
   HslaColor,
   HsvColor,

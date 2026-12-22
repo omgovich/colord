@@ -1,6 +1,7 @@
 // An app that uses the published package. `check.mjs` compiles it with every
 // module resolution mode we support, so a broken declaration fails CI.
 import { colord, extend } from "colord";
+import type { CmykColor, CmykaColor } from "colord";
 import a11yPlugin from "colord/plugins/a11y";
 import cmykPlugin from "colord/plugins/cmyk";
 import harmoniesPlugin from "colord/plugins/harmonies";
@@ -31,12 +32,14 @@ extend([
 ]);
 
 const red = colord("#ff0000");
+const cyan: CmykColor = { c: 100, m: 0, y: 0, k: 0 };
+const cmyk: CmykaColor = colord(cyan).toCmyk();
 const harmony: HarmonyType = "triadic";
 
 // A method from each plugin, to check that its types extend `Colord`
 export const results = [
   red.isReadable("#fff"),
-  red.toCmyk(),
+  cmyk,
   red.harmonies(harmony),
   red.toHwb(),
   red.toLab(),
