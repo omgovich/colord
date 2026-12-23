@@ -1,3 +1,24 @@
+## 2.15.0
+
+### Minor Changes
+
+- New: parse `color(srgb ...)` and read `none` as 0 in the space-separated `rgb()` and `hsl()` ❤️ [@Mittalnew](https://github.com/Mittalnew)
+- Mix translucent colors with premultiplied alpha in `mix()`, `tints()`, `shades()` and `tones()`, as CSS `color-mix()` does, so a more transparent color adds less of its color and results change when the two colors differ in opacity ❤️ [@slaymed](https://github.com/slaymed)
+- New: `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()` and `device-cmyk()` read `none` as 0, as CSS Color 4 and 5 require
+
+### Patch Changes
+
+- Fix: an alpha that is exactly half way between two thousandths rounds up, so `rgb(0 0 0 / 1.45%)` has the alpha 0.015, not 0.014 ❤️ [@bardrop](https://github.com/bardrop)
+- Fix: `toCmyk()` rounds a key that is exactly half up, so `hsl(0 0% 98.5%)` gives `k: 2`, not `k: 1`
+- Fix: `contrast()` and `isReadable()` give the same result whichever color of the pair comes first: only the second color used to be rounded to 8-bit channels ❤️ [@mokshupadhyay](https://github.com/mokshupadhyay)
+- Fix: export `CmykColor` and `CmykaColor` from `colord` ❤️ [@loaff123](https://github.com/loaff123)
+- Fix: `toHex()` writes the alpha byte nearest to the alpha, so `rgb(0 0 0 / 6.86%)` gives `#00000011`, not `#00000012`, and an alpha like `0.999` whose byte is 255 drops the alpha pair
+- Convert HSV and HSL to RGB faster: the three channels read one table ❤️ [@g4lb](https://github.com/g4lb)
+- Fix: `toHsl()`, `toHsv()` and `toHwb()` round a lightness, value, whiteness or blackness that is exactly half up, so `hsl(0 0% 0.5%)` gives `l: 1`, not `l: 0` ❤️ [@samipuro](https://github.com/samipuro)
+- Fix: `mix()` at a ratio of `0` or `1` returns the color unrounded, so `.mix("#fff", 0).darken(0.1)` gives the same result as `.darken(0.1)` ❤️ [@tgolob](https://github.com/tgolob)
+- Fix: `toName({ closest: true })` parses the CSS color keywords once instead of on every call, which makes it about 7 times faster ❤️ [@bardrop](https://github.com/bardrop)
+- Fix: `toOklch()` and `toOklchString()` take the chroma and hue from the unrounded OKLab axes, so `#00006c` has the chroma 0.16641, not 0.1664 ❤️ [@basil-k-aji-dev](https://github.com/basil-k-aji-dev)
+
 ## 2.14.1
 
 ### Patch Changes
