@@ -811,9 +811,54 @@ describe("mix", () => {
   });
 
   it("Interpolates alpha channel in RGB color space", () => {
+    // A fully transparent color adds no color of its own
     expect(colord("rgba(0, 0, 0, 1)").mix("rgba(255, 255, 255, 0)", 0.5, "rgb").toRgbString()).toBe(
-      "rgba(128, 128, 128, 0.5)"
+      "rgba(0, 0, 0, 0.5)"
     );
+  });
+
+  it("Mixes translucent colors with premultiplied alpha, like CSS color-mix()", () => {
+    // https://github.com/omgovich/colord/issues/223
+    const clear = colord("rgba(255, 0, 0, 0)");
+    expect(clear.mix("rgb(0, 0, 255)", 0.5, "rgb").toRgb()).toEqual({ r: 0, g: 0, b: 255, a: 0.5 });
+    expect(clear.mix("rgb(0, 0, 255)", 0.5).toRgb()).toEqual({ r: 0, g: 0, b: 255, a: 0.5 });
+
+    // The example of https://www.w3.org/TR/css-color-4/#interpolation-alpha
+    const from = colord("rgb(24% 12% 98% / 0.4)");
+    expect(from.mix("rgb(62% 26% 64% / 0.6)", 0.5, "rgb").toRgb()).toEqual({
+      r: 119,
+      g: 52,
+      b: 198,
+      a: 0.5,
+    });
+
+    // color-mix(in srgb, rgb(100% 0% 0% / 0.7) 25%, rgb(0% 100% 0% / 0.2)) from CSS Color 5
+    // is color(srgb 0.53846 0.46154 0 / 0.325)
+    const { rgba } = colord("rgb(100% 0% 0% / 0.7)").mix("rgb(0% 100% 0% / 0.2)", 0.75, "rgb");
+    expect(rgba.r / 255).toBeCloseTo(0.53846, 5);
+    expect(rgba.g / 255).toBeCloseTo(0.46154, 5);
+    expect(rgba.b).toBe(0);
+    expect(rgba.a).toBeCloseTo(0.325, 9);
+
+    // color-mix(in lab, ...) of the same colors is lab(69.7644 6.93798 75.0206 / 0.325) in Chrome
+    expect(colord("rgb(100% 0% 0% / 0.7)").mix("rgb(0% 100% 0% / 0.2)", 0.75).toRgb()).toEqual({
+      r: 206,
+      g: 164,
+      b: 0,
+      a: 0.325,
+    });
+  });
+
+  it("Keeps the plain interpolation when the mixed alpha is 0 or less", () => {
+    // CSS Color 4 and browsers give transparent black here, colord keeps the color it gave before
+    expect(colord("#ff000000").mix("#0000ff00", 0.5, "rgb").toRgb()).toEqual({
+      r: 128,
+      g: 0,
+      b: 128,
+      a: 0,
+    });
+    // A ratio past 1 takes the mixed alpha below 0 and keeps extrapolating as before
+    expect(colord("#ff0000").mix("#0000ff00", 2, "rgb").toRgbString()).toBe("rgba(0, 0, 255, 0)");
   });
 
   it("Mixes through LAB when the space is set explicitly", () => {

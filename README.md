@@ -630,6 +630,8 @@ In contrast to other libraries that perform RGB values mixing, Colord mixes colo
 
 Pass `"rgb"` as the third argument to interpolate RGB channels instead. This mode matches the way browsers and design tools (such as Figma) composite translucent layers: mixing a background with an overlay color at the overlay's opacity gives the same result as alpha compositing.
 
+Translucent colors are mixed with premultiplied alpha, the way CSS `color-mix()` does it, so a more transparent color adds less of its color to the mixture. The same goes for `.tints()`, `.shades()` and `.tones()`: the palette of a translucent color moves faster toward its opaque end.
+
 → [Online demo](https://3cg7o.csb.app/)
 
 ```js
@@ -646,6 +648,9 @@ colord("#008080").mix("#808000", 0.35).toHex(); // "#50805d"
 // RGB interpolation (matches alpha compositing in browsers and design tools)
 colord("#ff0000").mix("#ffffff", 0.5, "rgb").toHex(); // "#ff8080"
 colord("#f0f3f1").mix("#007d40", 0.14, "rgb").toHex(); // "#cee2d8"
+
+// A transparent color adds no color, only transparency
+colord("rgba(255, 0, 0, 0)").mix("rgb(0, 0, 255)", 0.5, "rgb").toRgbString(); // "rgba(0, 0, 255, 0.5)"
 ```
 
 </details>
