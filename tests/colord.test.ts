@@ -364,6 +364,26 @@ it("Parses modern HSL functional notations", () => {
   expect(colord("hsl(1.2e2 5e1 5E1 / 50%)").toHex()).toBe("#40bf4080");
 });
 
+it("Parses values with no space after a percentage or before a sign", () => {
+  expect(colord("rgb(10%20%30%)").toRgb()).toMatchObject({ r: 26, g: 51, b: 77, a: 1 });
+  expect(colord("rgb(10%.5 none/50%)").toRgb()).toMatchObject({ r: 26, g: 1, b: 0, a: 0.5 });
+  expect(colord("rgb(10%none 30%)").toRgb()).toMatchObject({ r: 26, g: 0, b: 77, a: 1 });
+  expect(colord("rgb(1+2+3)").toRgb()).toMatchObject({ r: 1, g: 2, b: 3, a: 1 });
+  expect(colord("color(srgb 100%0%50%)").toRgb()).toMatchObject({ r: 255, g: 0, b: 128, a: 1 });
+  expect(colord("hsl(120 100%50%)").toRgb()).toMatchObject({ r: 0, g: 255, b: 0, a: 1 });
+});
+
+it("Rejects values that need a space between them", () => {
+  expect(colord("rgb(12 3)").isValid()).toBe(false);
+  expect(colord("rgb(1.5 2)").isValid()).toBe(false);
+  expect(colord("rgb(1e2 3)").isValid()).toBe(false);
+  expect(colord("rgb(1none 3)").isValid()).toBe(false);
+  expect(colord("rgb(1 none-3)").isValid()).toBe(false);
+  expect(colord("rgb(10%%20% 30%)").isValid()).toBe(false);
+  expect(colord("hsl(120deg100%50%)").isValid()).toBe(false);
+  expect(colord("hsl(120 100none)").isValid()).toBe(false);
+});
+
 it("Supports HEX4 and HEX8 color models", () => {
   expect(colord("#ffffffff").toRgb()).toMatchObject({ r: 255, g: 255, b: 255, a: 1 });
   expect(colord("#80808080").toRgb()).toMatchObject({ r: 128, g: 128, b: 128, a: 0.5 });
