@@ -5,7 +5,7 @@ import { clampOklcha, oklchaToRgba, rgbaToOklcha, roundOklcha } from "./oklch";
 // The only valid OKLCH syntax (modern space-separated form; no legacy comma form exists)
 // oklch() = oklch( [<percentage> | <number> | none]{2} [<hue> | none] [ / [<alpha-value> | none] ]? )
 // 100% equals 1 for lightness and 0.4 for chroma. `none` is a missing component, read as 0
-const oklchaMatcher = /^oklch\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(deg|rad|grad|turn)?\s*(?:\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s*)?\)$/i;
+const oklchaMatcher = /^oklch\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%-]))(?:(%)|(?![\w.]))\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%-]))(?:(%)|(?![\w.]))\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%-]))(deg|rad|grad|turn)?\s*(?:\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%-]))(%)?\s*)?\)$/i;
 
 /**
  * Parses a valid OKLCH CSS color function/string

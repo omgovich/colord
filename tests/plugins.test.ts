@@ -1386,3 +1386,40 @@ describe("`none` in plugin color functions", () => {
     expect(colord(input).isValid()).toBe(false);
   });
 });
+
+describe("Optional spaces in plugin color functions", () => {
+  extend([cmykPlugin, hwbPlugin, labPlugin, lchPlugin, oklabPlugin, oklchPlugin]);
+
+  // CSS Syntax 3: a percentage ends at its "%" and a sign starts a new number, so neither needs
+  // a space. SVGO and csso print colors this way
+  it.each([
+    ["hwb(120 10%20%)", "hwb(120 10% 20%)"],
+    ["lab(50%20 30)", "lab(50% 20 30)"],
+    ["lab(50-20-30)", "lab(50 -20 -30)"],
+    ["lab(50%10%-20%)", "lab(50% 10% -20%)"],
+    ["lch(50%30 120)", "lch(50% 30 120)"],
+    ["lch(50 20%120deg)", "lch(50 20% 120deg)"],
+    ["oklab(70%.1-.1)", "oklab(70% 0.1 -0.1)"],
+    ["oklab(70%10%-1e1%/.5)", "oklab(70% 10% -10% / 0.5)"],
+    ["oklch(70%.1 150)", "oklch(70% 0.1 150)"],
+    ["oklch(.7 25%150)", "oklch(0.7 25% 150)"],
+    ["oklch(70%none none)", "oklch(70% 0 0)"],
+    ["device-cmyk(0%10%20%30%)", "device-cmyk(0% 10% 20% 30%)"],
+  ])("Reads %s as %s", (input, spaced) => {
+    expect(colord(input).isValid()).toBe(true);
+    expect(colord(input).toRgb()).toEqual(colord(spaced).toRgb());
+  });
+
+  it.each([
+    "hwb(120 1020%)",
+    "lab(50 20.5)",
+    "lab(50 none-30)",
+    "lch(50 30none)",
+    "oklab(.7 .15)",
+    "oklab(none-.1 .1)",
+    "oklch(.7 1e2)",
+    "device-cmyk(0 1 none1)",
+  ])("Rejects %s", (input) => {
+    expect(colord(input).isValid()).toBe(false);
+  });
+});

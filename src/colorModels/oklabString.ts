@@ -4,7 +4,7 @@ import { clampOklaba, oklabaToRgba, rgbaToOklaba, roundOklaba } from "./oklab";
 // The only valid OKLab syntax (modern space-separated form; no legacy comma form exists)
 // oklab() = oklab( [<percentage> | <number> | none]{3} [ / [<alpha-value> | none] ]? )
 // 100% equals 1 for lightness and 0.4 for both axes. `none` is a missing component, read as 0
-const oklabaMatcher = /^oklab\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s*(?:\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s*)?\)$/i;
+const oklabaMatcher = /^oklab\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%-]))(?:(%)|(?![\w.]))\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%-]))(?:(%)|(?![\w.]))\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%-]))(%)?\s*(?:\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%-]))(%)?\s*)?\)$/i;
 
 /**
  * Parses a valid OKLab CSS color function/string
