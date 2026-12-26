@@ -1,4 +1,4 @@
-import { colord, getFormat, extend, Colord, AnyColor } from "../src/";
+import { colord, getFormat, extend, Colord, AnyColor, LabColor, XyzColor } from "../src/";
 import { round } from "../src/helpers";
 import a11yPlugin from "../src/plugins/a11y";
 import cmykPlugin from "../src/plugins/cmyk";
@@ -967,6 +967,22 @@ describe("xyz", () => {
 
   it("Supported by `getFormat`", () => {
     expect(getFormat({ x: 50, y: 50, z: 50 })).toBe("xyz");
+  });
+});
+
+describe("getFormat", () => {
+  extend([cmykPlugin, labPlugin, lchPlugin, oklabPlugin, xyzPlugin]);
+
+  it("Accepts every color type that `colord` accepts", () => {
+    const lab: LabColor = { l: 50, a: 0, b: 0 };
+    const xyz: XyzColor = { x: 50, y: 50, z: 50 };
+    const colors: AnyColor[] = ["#000", { r: 0, g: 0, b: 0 }, { c: 0, m: 0, y: 0, k: 0 }];
+
+    expect(getFormat(lab)).toBe("lab");
+    expect(getFormat(xyz)).toBe("xyz");
+    expect(getFormat(colord("#000").toLch())).toBe("lch");
+    expect(getFormat(colord("#000").toOklab())).toBe("oklab");
+    expect(colors.map((color) => getFormat(color))).toEqual(["hex", "rgb", "cmyk"]);
   });
 });
 
