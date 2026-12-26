@@ -43,7 +43,8 @@ const labPlugin: Plugin = (ColordClass, parsers): void => {
 
   ColordClass.prototype.delta = function (color = "#FFF") {
     const compared = color instanceof ColordClass ? color : new ColordClass(color);
-    const delta = getDeltaE00(this.toLab(), compared.toLab()) / 100;
+    // Both colors go in unrounded: `toLab()` keeps 2 decimals, which can change the last digit
+    const delta = getDeltaE00(rgbaToLaba(this.rgba), rgbaToLaba(compared.rgba)) / 100;
     return clamp(round(delta, 3));
   };
 
