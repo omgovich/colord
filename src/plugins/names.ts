@@ -174,7 +174,9 @@ const namesPlugin: Plugin = (ColordClass, parsers): void => {
   };
 
   // Second dictionary to provide faster search by HEX value
-  const HEX_NAME_STORE: Record<string, string> = {};
+  // The "transparent" keyword is only here: the search for the closest color compares opaque ones
+  // https://developer.mozilla.org/en-US/docs/Web/CSS/color_value#transparent_keyword
+  const HEX_NAME_STORE: Record<string, string> = { "#00000000": "transparent" };
   for (const name in NAME_HEX_STORE) HEX_NAME_STORE[NAME_HEX_STORE[name]] = name;
 
   // Third dictionary to cache RGBA values (useful for distance calculation)
@@ -188,10 +190,6 @@ const namesPlugin: Plugin = (ColordClass, parsers): void => {
 
   // Define new color conversion method
   ColordClass.prototype.toName = function (options) {
-    // Process "transparent" keyword
-    // https://developer.mozilla.org/en-US/docs/Web/CSS/color_value#transparent_keyword
-    if (!this.rgba.a && !this.rgba.r && !this.rgba.g && !this.rgba.b) return "transparent";
-
     // Return exact match right away
     const exactMatch = HEX_NAME_STORE[this.toHex()];
     if (exactMatch) return exactMatch;
