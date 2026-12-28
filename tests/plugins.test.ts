@@ -737,6 +737,13 @@ describe("mix", () => {
     expect(source.tints(1)[0].rgba).toEqual(source.rgba);
   });
 
+  it("Mixes unrounded channels and alpha, so a color mixed with itself is unchanged", () => {
+    const source = colord({ r: 20.25, g: 40.5, b: 60.75, a: 0.123456 });
+
+    expect(source.mix(source).rgba).toEqual(source.rgba);
+    expect(source.mix(source, 0.25, "rgb").rgba).toEqual(source.rgba);
+  });
+
   it("Starts every palette with the original color, also a palette of one", () => {
     // The step of a palette of one color is 1 / 0, and 0 * Infinity made its mixture NaN
     check(colord("#ff0000").tints(1), ["#ff0000"]);

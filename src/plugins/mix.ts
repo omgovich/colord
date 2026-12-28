@@ -41,7 +41,9 @@ const mixPlugin: Plugin = (ColordClass): void => {
     // and the LAB round trip adds noise (issue #158)
     if (ratio === 0 || ratio === 1) return new ColordClass((ratio ? instance2 : this).rgba);
 
-    const mixture = mix(this.toRgb(), instance2.toRgb(), ratio, space);
+    // Mix the unrounded channels and alpha: `toRgb()` would round both inputs first,
+    // so even a color mixed with itself would come back changed
+    const mixture = mix(this.rgba, instance2.rgba, ratio, space);
     return new ColordClass(mixture);
   };
 
