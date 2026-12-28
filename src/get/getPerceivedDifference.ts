@@ -47,8 +47,9 @@ export function getDeltaE00(color1: LabaColor, color2: LabaColor): number {
   const c22 = (a22 ** 2 + b2 ** 2) ** 0.5;
   const mc1 = (c11 + c22) / 2;
 
-  let h1 = a11 === 0 && b1 === 0 ? 0 : Math.atan2(b1, a11) * rad2deg;
-  let h2 = a22 === 0 && b2 === 0 ? 0 : Math.atan2(b2, a22) * rad2deg;
+  // A gray needs no special case: its chroma is 0, which cancels every term that uses the hue
+  let h1 = Math.atan2(b1, a11) * rad2deg;
+  let h2 = Math.atan2(b2, a22) * rad2deg;
 
   if (h1 < 0) h1 += 360;
   if (h2 < 0) h2 += 360;
@@ -93,15 +94,6 @@ export function getDeltaE00(color1: LabaColor, color2: LabaColor): number {
   const Rc = 2 * (mc17 / (mc17 + 25 ** 7)) ** 0.5;
   const Rt = -Rc * Math.sin(deg2rad * 2 * dTheta);
 
-  const kl = 1; // 1 for graphic arts, 2 for textiles
-  const kc = 1; // unity factor
-  const kh = 1; // weighting factor
-
-  return (
-    ((dL / kl / sL) ** 2 +
-      (dC / kc / sC) ** 2 +
-      (dH / kh / sH) ** 2 +
-      (Rt * dC * dH) / (kc * sC * kh * sH)) **
-    0.5
-  );
+  // The weighting factors kL, kC and kH of the formula are all 1, so they are left out
+  return ((dL / sL) ** 2 + (dC / sC) ** 2 + (dH / sH) ** 2 + (Rt * dC * dH) / (sC * sH)) ** 0.5;
 }
