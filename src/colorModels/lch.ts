@@ -44,9 +44,11 @@ export const parseLcha = ({ l, c, h, a = 1, ok }: InputObject): RgbaColor | null
 export const rgbaToLcha = (rgba: RgbaColor): LchaColor => {
   const laba = rgbaToLaba(rgba);
 
-  // Round axis values to get proper values for grayscale colors
-  const a = round(laba.a, 3);
-  const b = round(laba.b, 3);
+  // Axis values that both round to 0 at 3 decimals are the float noise of a gray, which would
+  // give it a hue. Any other color keeps its exact axes, so its chroma and hue are not rounded twice.
+  const gray = !round(laba.a, 3) && !round(laba.b, 3);
+  const a = gray ? 0 : laba.a;
+  const b = gray ? 0 : laba.b;
 
   const hue = 180 * (Math.atan2(b, a) / Math.PI);
 

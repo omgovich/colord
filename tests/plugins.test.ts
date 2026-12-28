@@ -474,10 +474,17 @@ describe("lch", () => {
   extend([lchPlugin]);
 
   it("Rounds a hue just below a half down", () => {
-    // The hue of #13174f is 293.374999999996 and of #c8888c 18.0649999992, which the 1e-9 that
-    // makes an exact half of hsl() round up would have rounded up too
-    expect(colord("#13174f").toLch().h).toBe(293.37);
-    expect(colord("#c8888c").toLch().h).toBe(18.06);
+    // The hue of #e28a2f is 63.70499999914247, which the 1e-9 that makes an exact half of
+    // hsl() round up would have rounded up too
+    expect(colord("#e28a2f").toLch().h).toBe(63.7);
+  });
+
+  it("Takes the chroma and hue from the unrounded Lab axes", () => {
+    // From colord's unrounded Lab axes: #0000e1 has chroma 119.365188, #000005 and #000001 have
+    // hue 285.250726
+    expect(colord("#0000e1").toLch().c).toBe(119.37);
+    expect(colord("#000005").toLch().h).toBe(285.25);
+    expect(colord("#000001").toLchString()).toBe("lch(0.02% 0.39 285.25)");
   });
 
   it("Parses CIE LCH color object", () => {
