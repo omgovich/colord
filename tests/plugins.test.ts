@@ -464,6 +464,15 @@ describe("lab", () => {
     expect(colord("#e0ffff").delta("#ffc0e0")).toBe(0.312);
   });
 
+  it("Calculates the difference from the unrounded LAB colors", () => {
+    // CIEDE2000 of the LAB colors that the CSS Color 4 sample code gives, divided by 100:
+    // 0.0044754, 0.0085393, 0.6084774 and 0.8655209
+    expect(colord("#5511ff").delta("#5814ff")).toBe(0.004);
+    expect(colord("#112299").delta("#14259c")).toBe(0.009);
+    expect(colord("#bbaa44").delta("#7766cc")).toBe(0.608);
+    expect(colord("#111199").delta("#22ffaa")).toBe(0.866);
+  });
+
   it("Supported by `getFormat`", () => {
     expect(getFormat({ l: 50, a: 0, b: 0, alpha: 1 })).toBe("lab");
     expect(getFormat("lab(50% 0 0)")).toBe("lab");
