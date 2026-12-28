@@ -1,4 +1,4 @@
-import { Parser, Parsers, ParseResult, Input, InputObject, Format } from "./types";
+import { AnyColor, Parser, Parsers, ParseResult, Input, InputObject, Format } from "./types";
 import { parseHex } from "./colorModels/hex";
 import { parseRgba } from "./colorModels/rgb";
 import { parseHsla } from "./colorModels/hsl";
@@ -51,4 +51,4 @@ export const parse = (input: Input): ParseResult | [null, undefined] => {
 /**
  * Returns a color model name for the input passed to the function.
  */
-export const getFormat = (input: Input): Format | undefined => parse(input)[1];
+export const getFormat = (input: AnyColor | Input): Format | undefined => parse(input as Input)[1];
