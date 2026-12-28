@@ -433,6 +433,20 @@ it("Parses and serializes every HEX digit exactly", () => {
   expect(colord("# 12345").isValid()).toBe(false);
 });
 
+it("Rejects object channels that are not numeric", () => {
+  // A blank or non-numeric string channel used to clamp to 0 and parse as valid,
+  // as did a null or non-numeric alpha
+  expect(colord({ r: "abc", g: 0, b: 0 } as never).isValid()).toBe(false);
+  expect(colord({ r: "  ", g: 0, b: 0 } as never).isValid()).toBe(false);
+  expect(colord({ r: 255, g: 0, b: 0, a: null } as never).isValid()).toBe(false);
+  expect(colord({ r: 255, g: 0, b: 0, a: "abc" } as never).isValid()).toBe(false);
+  expect(colord({ h: "abc", s: 50, l: 50 } as never).isValid()).toBe(false);
+  expect(getFormat({ r: "abc", g: 0, b: 0 } as never)).toBeUndefined();
+  // Numeric strings still parse, and a missing alpha still defaults to opaque
+  expect(colord({ r: "255", g: "0", b: "0" } as never).toHex()).toBe("#ff0000");
+  expect(colord({ r: 255, g: 0, b: 0 }).alpha()).toBe(1);
+});
+
 it("Ignores a case and extra whitespace", () => {
   expect(colord(" #0a0a0a ").toRgb()).toMatchObject({ r: 10, g: 10, b: 10, a: 1 });
   expect(colord("RGB( 10, 10, 10 )").toRgb()).toMatchObject({ r: 10, g: 10, b: 10, a: 1 });

@@ -16,7 +16,7 @@ export const roundRgba = (rgba: RgbaColor): RgbaColor => ({
 });
 
 export const parseRgba = ({ r, g, b, a = 1 }: InputObject): RgbaColor | null => {
-  if (!isPresent(r) || !isPresent(g) || !isPresent(b)) return null;
+  if (!isPresent(r) || !isPresent(g) || !isPresent(b) || !isPresent(a)) return null;
 
   return clampRgba({
     r: Number(r),

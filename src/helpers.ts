@@ -1,7 +1,9 @@
 import { ANGLE_UNITS } from "./constants";
 
 export const isPresent = (value: unknown): boolean => {
-  if (typeof value === "string") return value.length > 0;
+  // A numeric string is a channel value, but a blank or non-numeric one is not:
+  // `Number("")` and `Number("abc")` would otherwise clamp to 0 and parse as valid
+  if (typeof value === "string") return value.trim().length > 0 && !isNaN(Number(value));
   if (typeof value === "number") return true;
   return false;
 };

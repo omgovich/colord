@@ -28,7 +28,7 @@ export const roundXyza = (xyza: XyzaColor): XyzaColor => ({
 });
 
 export const parseXyza = ({ x, y, z, a = 1 }: InputObject): RgbaColor | null => {
-  if (!isPresent(x) || !isPresent(y) || !isPresent(z)) return null;
+  if (!isPresent(x) || !isPresent(y) || !isPresent(z) || !isPresent(a)) return null;
 
   const xyza = clampXyza({
     x: Number(x),

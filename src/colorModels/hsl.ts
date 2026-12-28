@@ -18,7 +18,7 @@ export const roundHsla = (hsla: HslaColor): HslaColor => ({
 });
 
 export const parseHsla = ({ h, s, l, a = 1 }: InputObject): RgbaColor | null => {
-  if (!isPresent(h) || !isPresent(s) || !isPresent(l)) return null;
+  if (!isPresent(h) || !isPresent(s) || !isPresent(l) || !isPresent(a)) return null;
 
   const hsla = clampHsla({
     h: Number(h),

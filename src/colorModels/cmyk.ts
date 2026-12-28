@@ -65,7 +65,8 @@ export function rgbaToCmyka(rgba: RgbaColor): CmykaColor {
  * Parses the CMYK color object into RGB.
  */
 export function parseCmyka({ c, m, y, k, a = 1 }: InputObject): RgbaColor | null {
-  if (!isPresent(c) || !isPresent(m) || !isPresent(y) || !isPresent(k)) return null;
+  if (!isPresent(c) || !isPresent(m) || !isPresent(y) || !isPresent(k) || !isPresent(a))
+    return null;
 
   const cmyk = clampCmyka({
     c: Number(c),

@@ -31,7 +31,8 @@ export const roundOklaba = (laba: OklabaColor): OklabaColor => ({
 export const parseOklaba = ({ l, a, b, alpha = 1, ok }: InputObject): RgbaColor | null => {
   // Bare { l, a, b } objects belong to the CIE LAB plugin;
   // the `ok` marker is what distinguishes an OKLab object (see the oklab plugin docs)
-  if (ok !== true || !isPresent(l) || !isPresent(a) || !isPresent(b)) return null;
+  if (ok !== true || !isPresent(l) || !isPresent(a) || !isPresent(b) || !isPresent(alpha))
+    return null;
 
   const laba = clampOklaba({
     l: Number(l),

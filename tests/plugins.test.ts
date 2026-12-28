@@ -994,6 +994,11 @@ describe("xyz", () => {
   it("Supported by `getFormat`", () => {
     expect(getFormat({ x: 50, y: 50, z: 50 })).toBe("xyz");
   });
+
+  it("Rejects a non-numeric alpha in plugin color objects", () => {
+    expect(colord({ x: 50, y: 50, z: 50, a: null } as never).isValid()).toBe(false);
+    expect(colord({ l: 50, a: 0, b: 0, alpha: "abc" } as never).isValid()).toBe(false);
+  });
 });
 
 describe("getFormat", () => {

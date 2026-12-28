@@ -41,7 +41,7 @@ export const hwbaToRgba = (hwba: HwbaColor): RgbaColor => {
 };
 
 export const parseHwba = ({ h, w, b, a = 1 }: InputObject): RgbaColor | null => {
-  if (!isPresent(h) || !isPresent(w) || !isPresent(b)) return null;
+  if (!isPresent(h) || !isPresent(w) || !isPresent(b) || !isPresent(a)) return null;
 
   const hwba = clampHwba({
     h: Number(h),
