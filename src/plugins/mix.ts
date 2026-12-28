@@ -37,12 +37,10 @@ const mixPlugin: Plugin = (ColordClass): void => {
   ColordClass.prototype.mix = function (color2, ratio = 0.5, space) {
     const instance2 = color2 instanceof ColordClass ? color2 : new ColordClass(color2);
 
-    // The endpoints come back as they are: `toRgb()` would round the channels,
-    // and the LAB round trip adds noise (issue #158)
+    // The endpoints come back as they are: the LAB round trip would add noise (issue #158)
     if (ratio === 0 || ratio === 1) return new ColordClass((ratio ? instance2 : this).rgba);
 
-    // Mix the unrounded channels and alpha: `toRgb()` would round both inputs first,
-    // so even a color mixed with itself would come back changed
+    // `toRgb()` would round the channels and alpha before mixing
     const mixture = mix(this.rgba, instance2.rgba, ratio, space);
     return new ColordClass(mixture);
   };

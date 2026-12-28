@@ -744,6 +744,16 @@ describe("mix", () => {
     expect(source.mix(source, 0.25, "rgb").rgba).toEqual(source.rgba);
   });
 
+  it("Mixes two different colors without rounding their channels or alpha first", () => {
+    const source = colord({ r: 20.25, g: 40.5, b: 60.75 });
+    const target = colord({ r: 80.75, g: 100.5, b: 120.25 });
+
+    expect(source.mix(target, 0.5, "rgb").rgba).toEqual({ r: 50.5, g: 70.5, b: 90.5, a: 1 });
+    // The mixed alpha is (128 / 255 + 1) / 2, which is the byte c0
+    expect(colord("#ff000080").mix("#0000ff", 0.5, "rgb").toHex()).toBe("#5500aac0");
+    expect(colord("#3366cc80").mix("#ffffff").toHex()).toBe("#c3c9efc0");
+  });
+
   it("Starts every palette with the original color, also a palette of one", () => {
     // The step of a palette of one color is 1 / 0, and 0 * Infinity made its mixture NaN
     check(colord("#ff0000").tints(1), ["#ff0000"]);
