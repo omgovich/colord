@@ -936,6 +936,7 @@ describe("names", () => {
       expect(colord(input).toName({ closest: true })).toBe("transparent");
     }
     expect(colord("rgba(0, 0, 0, 0.002)").toName()).toBeUndefined();
+    expect(colord("#010101").toName({ closest: true })).toBe("black");
   });
 
   it("Names a color whose alpha byte is ff, like its HEX", () => {
