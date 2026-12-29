@@ -30,8 +30,7 @@ export const roundCmyka = (cmyka: CmykaColor): CmykaColor => ({
 export function cmykaToRgba(cmyka: CmykaColor): RgbaColor {
   // Nine decimals clear the float noise that makes an exact half such as 25.5 come out as
   // 25.499999999999993, which would round down.
-  const channel = (percent: number) =>
-    round(round(255 * (1 - percent / 100) * (1 - cmyka.k / 100), 9));
+  const channel = (percent: number) => round(255 * (1 - percent / 100) * (1 - cmyka.k / 100), 9);
 
   return {
     r: channel(cmyka.c),

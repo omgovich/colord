@@ -87,6 +87,13 @@ describe("cmyk", () => {
     expect(colord("device-cmyk(0 6.1e-1 7.2E1% 0 / 5e1%)").toHex()).toBe("#ff634780");
   });
 
+  it("Keeps fractional RGB channels when parsing CMYK", () => {
+    // Rounding 1.275 and 2.55 to 1 and 3 would turn 50% cyan into 67%.
+    const color = colord("device-cmyk(50% 0% 0% 99%)");
+    expect(color.toCmykString()).toBe("device-cmyk(50% 0% 0% 99%)");
+    expect(colord({ c: 0, m: 0, y: 0, k: 90 }).lighten().toHex()).toBe("#333333");
+  });
+
   it("Converts a color to CMYK object", () => {
     // https://htmlcolors.com/color-converter
     expect(colord("#000000").toCmyk()).toMatchObject({ c: 0, m: 0, y: 0, k: 100, a: 1 });
@@ -155,8 +162,7 @@ describe("cmyk", () => {
     expect(colord({ h: 0, s: 0, v: 98.5 }).toCmyk()).toMatchObject({ k: 2 });
     expect(colord("rgb(251.175 251.175 251.175)").toCmykString()).toBe("device-cmyk(0% 0% 0% 2%)");
 
-    // Every key from 0.5% to 99.5% in steps of 1%. A CMYK input can't be used here: it is
-    // rounded to 8-bit channels on parsing, and those never give an exact half.
+    // Every key from 0.5% to 99.5% in steps of 1%.
     const wrong: string[] = [];
     for (let x = 0; x < 100; x++) {
       const { k } = colord({ h: 0, s: 0, v: 100 - (x + 0.5) }).toCmyk();
