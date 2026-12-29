@@ -10,6 +10,13 @@ export const mix = (
   space?: MixingColorSpace
 ): RgbaColor => {
   const alpha = rgba1.a + (rgba2.a - rgba1.a) * ratio;
+  // A transparent endpoint contributes no color. Keep the other channels exact instead
+  // of taking them through LAB, which can move a half-integer across a rounding boundary.
+  if (alpha > 0 && (!rgba1.a || !rgba2.a)) {
+    const { r, g, b } = rgba1.a ? rgba1 : rgba2;
+    return { r, g, b, a: alpha };
+  }
+
   // CSS Color 4 mixes channels premultiplied by alpha, then divides them by the mixed alpha.
   // That equals a plain interpolation weighted toward the more opaque color,
   // so a fully transparent color adds no color of its own
