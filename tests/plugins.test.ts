@@ -480,11 +480,21 @@ describe("lch", () => {
   });
 
   it("Takes the chroma and hue from the unrounded Lab axes", () => {
-    // From colord's unrounded Lab axes: #0000e1 has chroma 119.365188, #000005 and #000001 have
-    // hue 285.250726
-    expect(colord("#0000e1").toLch().c).toBe(119.37);
-    expect(colord("#000005").toLch().h).toBe(285.25);
+    // Reference values from the CSS Color 4 sample code: #277985 has the chroma 26.331207,
+    // #9d7f74 the hue 44.831311 and #000001 the hue 285.247657
+    expect(colord("#277985").toLch().c).toBe(26.33);
+    expect(colord("#9d7f74").toLch().h).toBe(44.83);
     expect(colord("#000001").toLchString()).toBe("lch(0.02% 0.39 285.25)");
+  });
+
+  it("Gives a gray with float noise in its Lab axes no hue", () => {
+    extend([xyzPlugin]);
+    const gray = colord({ x: 48.211, y: 50, z: 41.2605 });
+    expect(gray.toLch()).toEqual({ l: 76.07, c: 0, h: 0, a: 1 });
+  });
+
+  it("Keeps the hue of a color with only one Lab axis near 0", () => {
+    expect(colord("lch(50% 1 89.98)").toLch().h).toBe(89.98);
   });
 
   it("Parses CIE LCH color object", () => {
