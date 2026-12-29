@@ -483,10 +483,27 @@ describe("lch", () => {
   extend([lchPlugin]);
 
   it("Rounds a hue just below a half down", () => {
-    // The hue of #13174f is 293.374999999996 and of #c8888c 18.0649999992, which the 1e-9 that
-    // makes an exact half of hsl() round up would have rounded up too
-    expect(colord("#13174f").toLch().h).toBe(293.37);
-    expect(colord("#c8888c").toLch().h).toBe(18.06);
+    // The hue of #e28a2f is 63.70499999914247, which the 1e-9 that makes an exact half of
+    // hsl() round up would have rounded up too
+    expect(colord("#e28a2f").toLch().h).toBe(63.7);
+  });
+
+  it("Takes the chroma and hue from the unrounded Lab axes", () => {
+    // Reference values from the CSS Color 4 sample code: #277985 has the chroma 26.331207,
+    // #9d7f74 the hue 44.831311 and #000001 the hue 285.247657
+    expect(colord("#277985").toLch().c).toBe(26.33);
+    expect(colord("#9d7f74").toLch().h).toBe(44.83);
+    expect(colord("#000001").toLchString()).toBe("lch(0.02% 0.39 285.25)");
+  });
+
+  it("Gives a gray with float noise in its Lab axes no hue", () => {
+    extend([xyzPlugin]);
+    const gray = colord({ x: 48.211, y: 50, z: 41.2605 });
+    expect(gray.toLch()).toEqual({ l: 76.07, c: 0, h: 0, a: 1 });
+  });
+
+  it("Keeps the hue of a color with only one Lab axis near 0", () => {
+    expect(colord("lch(50% 1 89.98)").toLch().h).toBe(89.98);
   });
 
   it("Parses CIE LCH color object", () => {
