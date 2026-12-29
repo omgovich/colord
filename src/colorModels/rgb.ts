@@ -1,5 +1,5 @@
 import { InputObject, RgbaColor } from "../types";
-import { round, roundAlpha, clamp, isPresent } from "../helpers";
+import { round, roundAlpha, clamp, isNumeric } from "../helpers";
 
 export const clampRgba = (rgba: RgbaColor): RgbaColor => ({
   r: clamp(rgba.r, 0, 255),
@@ -16,7 +16,7 @@ export const roundRgba = (rgba: RgbaColor): RgbaColor => ({
 });
 
 export const parseRgba = ({ r, g, b, a = 1 }: InputObject): RgbaColor | null => {
-  if (!isPresent(r) || !isPresent(g) || !isPresent(b)) return null;
+  if (!isNumeric(r) || !isNumeric(g) || !isNumeric(b) || !isNumeric(a)) return null;
 
   return clampRgba({
     r: Number(r),

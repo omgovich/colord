@@ -1,5 +1,5 @@
 import { InputObject, RgbaColor, XyzColor, XyzaColor } from "../types";
-import { clamp, isPresent, round, roundAlpha } from "../helpers";
+import { clamp, isNumeric, round, roundAlpha } from "../helpers";
 import { clampRgba, linearizeRgbChannel, unlinearizeRgbChannel } from "./rgb";
 
 // Theoretical light source that approximates "warm daylight" and follows the CIE standard.
@@ -28,7 +28,7 @@ export const roundXyza = (xyza: XyzaColor): XyzaColor => ({
 });
 
 export const parseXyza = ({ x, y, z, a = 1 }: InputObject): RgbaColor | null => {
-  if (!isPresent(x) || !isPresent(y) || !isPresent(z)) return null;
+  if (!isNumeric(x) || !isNumeric(y) || !isNumeric(z) || !isNumeric(a)) return null;
 
   const xyza = clampXyza({
     x: Number(x),

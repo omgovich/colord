@@ -994,6 +994,7 @@ describe("xyz", () => {
   it("Supported by `getFormat`", () => {
     expect(getFormat({ x: 50, y: 50, z: 50 })).toBe("xyz");
   });
+
 });
 
 describe("getFormat", () => {
@@ -1023,6 +1024,32 @@ describe("alpha channel", () => {
     oklchPlugin,
     xyzPlugin,
   ]);
+
+  it("Rejects a channel or an alpha that is not numeric, in every color model", () => {
+    const color = colord("#3366cc80");
+    const objects = [
+      color.toRgb(),
+      color.toHsl(),
+      color.toHsv(),
+      color.toHwb(),
+      color.toCmyk(),
+      color.toLab(),
+      color.toLch(),
+      color.toOklab(),
+      color.toOklch(),
+      color.toXyz(),
+    ];
+
+    for (const object of objects) {
+      expect(colord(object).isValid()).toBe(true);
+
+      for (const key of Object.keys(object).filter((key) => key !== "ok")) {
+        for (const value of ["abc", " ", null]) {
+          expect(colord({ ...object, [key]: value } as never).isValid()).toBe(false);
+        }
+      }
+    }
+  });
 
   it("Survives every plugin conversion, for every HEX alpha byte", () => {
     for (let byte = 0; byte < 256; byte++) {

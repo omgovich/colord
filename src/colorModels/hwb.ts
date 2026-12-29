@@ -1,5 +1,5 @@
 import { RgbaColor, HwbaColor, InputObject } from "../types";
-import { clamp, clampHue, round, roundAlpha, roundHue, isPresent } from "../helpers";
+import { clamp, clampHue, round, roundAlpha, roundHue, isNumeric } from "../helpers";
 import { hsvaToRgba, rgbaToHsva } from "./hsv";
 
 export const clampHwba = (hwba: HwbaColor): HwbaColor => ({
@@ -41,7 +41,7 @@ export const hwbaToRgba = (hwba: HwbaColor): RgbaColor => {
 };
 
 export const parseHwba = ({ h, w, b, a = 1 }: InputObject): RgbaColor | null => {
-  if (!isPresent(h) || !isPresent(w) || !isPresent(b)) return null;
+  if (!isNumeric(h) || !isNumeric(w) || !isNumeric(b) || !isNumeric(a)) return null;
 
   const hwba = clampHwba({
     h: Number(h),
