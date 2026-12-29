@@ -1,5 +1,5 @@
 import { RgbaColor, OklchaColor, InputObject } from "../types";
-import { clamp, clampHue, isPresent, round, roundAlpha, roundHue } from "../helpers";
+import { clamp, clampHue, isNumeric, round, roundAlpha, roundHue } from "../helpers";
 import { oklabaToRgba, rgbaToOklaba } from "./oklab";
 
 /**
@@ -28,7 +28,7 @@ export const roundOklcha = (lcha: OklchaColor): OklchaColor => ({
 export const parseOklcha = ({ l, c, h, a = 1, ok }: InputObject): RgbaColor | null => {
   // Bare { l, c, h } objects belong to the CIE LCH plugin;
   // the `ok` marker is what distinguishes an OKLCH object (see the oklch plugin docs)
-  if (ok !== true || !isPresent(l) || !isPresent(c) || !isPresent(h) || !isPresent(a)) return null;
+  if (ok !== true || !isNumeric(l) || !isNumeric(c) || !isNumeric(h) || !isNumeric(a)) return null;
 
   const lcha = clampOklcha({
     l: Number(l),

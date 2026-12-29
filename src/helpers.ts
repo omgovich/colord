@@ -1,6 +1,7 @@
 import { ANGLE_UNITS } from "./constants";
 
-export const isPresent = (value: unknown): boolean => {
+// A `NaN` number passes on purpose: `clamp` turns it into the lower bound
+export const isNumeric = (value: unknown): boolean => {
   // A numeric string is a channel value, but a blank or non-numeric one is not:
   // `Number("")` and `Number("abc")` would otherwise clamp to 0 and parse as valid
   if (typeof value === "string") return value.trim().length > 0 && !isNaN(Number(value));

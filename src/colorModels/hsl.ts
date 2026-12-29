@@ -1,5 +1,5 @@
 import { InputObject, RgbaColor, HslaColor, HsvaColor } from "../types";
-import { clamp, clampHue, round, roundAlpha, roundHue, isPresent } from "../helpers";
+import { clamp, clampHue, round, roundAlpha, roundHue, isNumeric } from "../helpers";
 import { hsvaToRgba, rgbaToHsva } from "./hsv";
 
 export const clampHsla = (hsla: HslaColor): HslaColor => ({
@@ -18,7 +18,7 @@ export const roundHsla = (hsla: HslaColor): HslaColor => ({
 });
 
 export const parseHsla = ({ h, s, l, a = 1 }: InputObject): RgbaColor | null => {
-  if (!isPresent(h) || !isPresent(s) || !isPresent(l) || !isPresent(a)) return null;
+  if (!isNumeric(h) || !isNumeric(s) || !isNumeric(l) || !isNumeric(a)) return null;
 
   const hsla = clampHsla({
     h: Number(h),

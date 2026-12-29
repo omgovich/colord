@@ -1,5 +1,5 @@
 import { RgbaColor, InputObject, CmykaColor } from "../types";
-import { clamp, isPresent, round, roundAlpha } from "../helpers";
+import { clamp, isNumeric, round, roundAlpha } from "../helpers";
 
 /**
  * Clamps the CMYK color object values.
@@ -65,7 +65,7 @@ export function rgbaToCmyka(rgba: RgbaColor): CmykaColor {
  * Parses the CMYK color object into RGB.
  */
 export function parseCmyka({ c, m, y, k, a = 1 }: InputObject): RgbaColor | null {
-  if (!isPresent(c) || !isPresent(m) || !isPresent(y) || !isPresent(k) || !isPresent(a))
+  if (!isNumeric(c) || !isNumeric(m) || !isNumeric(y) || !isNumeric(k) || !isNumeric(a))
     return null;
 
   const cmyk = clampCmyka({

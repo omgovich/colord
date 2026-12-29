@@ -1,5 +1,5 @@
 import { RgbaColor, OklabaColor, InputObject } from "../types";
-import { clamp, isPresent, round, roundAlpha } from "../helpers";
+import { clamp, isNumeric, round, roundAlpha } from "../helpers";
 import { clampRgba, linearizeRgbChannel, unlinearizeRgbChannel } from "./rgb";
 
 /**
@@ -31,7 +31,7 @@ export const roundOklaba = (laba: OklabaColor): OklabaColor => ({
 export const parseOklaba = ({ l, a, b, alpha = 1, ok }: InputObject): RgbaColor | null => {
   // Bare { l, a, b } objects belong to the CIE LAB plugin;
   // the `ok` marker is what distinguishes an OKLab object (see the oklab plugin docs)
-  if (ok !== true || !isPresent(l) || !isPresent(a) || !isPresent(b) || !isPresent(alpha))
+  if (ok !== true || !isNumeric(l) || !isNumeric(a) || !isNumeric(b) || !isNumeric(alpha))
     return null;
 
   const laba = clampOklaba({
