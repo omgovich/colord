@@ -10,13 +10,6 @@ export const mix = (
   space?: MixingColorSpace
 ): RgbaColor => {
   const alpha = rgba1.a + (rgba2.a - rgba1.a) * ratio;
-  // A transparent endpoint contributes no color. Keep the other channels exact instead
-  // of taking them through LAB, which can move a half-integer across a rounding boundary.
-  if (alpha > 0 && (!rgba1.a || !rgba2.a)) {
-    const { r, g, b } = rgba1.a ? rgba1 : rgba2;
-    return { r, g, b, a: alpha };
-  }
-
   // CSS Color 4 mixes channels premultiplied by alpha, then divides them by the mixed alpha.
   // That equals a plain interpolation weighted toward the more opaque color,
   // so a fully transparent color adds no color of its own
@@ -27,9 +20,15 @@ export const mix = (
   const interpolate = (start: number, end: number): number => start + (end - start) * weight;
 
   // RGB interpolation matches the alpha compositing of browsers and design tools.
-  // Identical RGB channels skip the LAB round trip too, so only alpha changes
+  // Identical channels or an endpoint weight only change alpha. A LAB round trip
+  // can push a half-integer like 127.5 below the rounding boundary.
   // No clamping needed: the plugin passes the result through the RGB parser, which clamps
-  if (space === "rgb" || (rgba1.r === rgba2.r && rgba1.g === rgba2.g && rgba1.b === rgba2.b)) {
+  if (
+    space === "rgb" ||
+    weight === 0 ||
+    weight === 1 ||
+    (rgba1.r === rgba2.r && rgba1.g === rgba2.g && rgba1.b === rgba2.b)
+  ) {
     // Nine decimals clear the float noise that leaves an exact half such as 14.5 just below it
     const channel = (start: number, end: number): number =>
       Math.round(interpolate(start, end) * 1e9) / 1e9;
