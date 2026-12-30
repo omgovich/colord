@@ -17,9 +17,8 @@ export const parseLabaString = (input: string): RgbaColor | null => {
 
   const laba = clampLaba({
     l: Number(match[1]),
-    // The axes are not clamped, so the NaN of `none` is turned into 0 here
-    a: (Number(match[2]) || 0) * (match[3] ? 1.25 : 1),
-    b: (Number(match[4]) || 0) * (match[5] ? 1.25 : 1),
+    a: Number(match[2]) * (match[3] ? 1.25 : 1),
+    b: Number(match[4]) * (match[5] ? 1.25 : 1),
     alpha: match[6] === undefined ? 1 : Number(match[6]) / (match[7] ? 100 : 1),
   });
 

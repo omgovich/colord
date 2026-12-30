@@ -18,8 +18,7 @@ export const parseOklchaString = (input: string): RgbaColor | null => {
 
   const lcha = clampOklcha({
     l: Number(match[1]) / (match[2] ? 100 : 1),
-    // Clamping lets the NaN of `none` through for chroma, so it is turned into 0 here
-    c: (Number(match[3]) || 0) * (match[4] ? 0.004 : 1),
+    c: Number(match[3]) * (match[4] ? 0.004 : 1),
     h: parseHue(match[5], match[6]),
     a: match[7] === undefined ? 1 : Number(match[7]) / (match[8] ? 100 : 1),
     ok: true,

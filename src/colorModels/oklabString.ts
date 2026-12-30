@@ -17,9 +17,8 @@ export const parseOklabaString = (input: string): RgbaColor | null => {
 
   const laba = clampOklaba({
     l: Number(match[1]) / (match[2] ? 100 : 1),
-    // The axes are not clamped, so the NaN of `none` is turned into 0 here
-    a: (Number(match[3]) || 0) * (match[4] ? 0.004 : 1),
-    b: (Number(match[5]) || 0) * (match[6] ? 0.004 : 1),
+    a: Number(match[3]) * (match[4] ? 0.004 : 1),
+    b: Number(match[5]) * (match[6] ? 0.004 : 1),
     alpha: match[7] === undefined ? 1 : Number(match[7]) / (match[8] ? 100 : 1),
     ok: true,
   });
