@@ -1000,6 +1000,20 @@ describe("xyz", () => {
     expect(colord({ x: 96.42, y: 100, z: 82.52, a: 1 }).toHex()).toBe("#ffffff");
   });
 
+  it("Parses white and light grays without a hue", () => {
+    const white = colord({ x: 96.422, y: 100, z: 82.521 });
+    expect(white.toHslString()).toBe("hsl(0, 0%, 100%)");
+    expect(white.darken(0.5).toHex()).toBe("#808080");
+    expect(white.contrast("#000")).toBe(21);
+    for (const gray of ["#ffffff", "#e6e6e6", "#808080"]) {
+      expect(colord(colord(gray).toXyz()).toHsl()).toEqual(colord(gray).toHsl());
+    }
+    // The neighbours of a gray stay as they are
+    for (const color of ["#fffffe", "#808180", "#000001"]) {
+      expect(colord(colord(color).toXyz()).toHex()).toBe(color);
+    }
+  });
+
   it("Converts a color to CIE XYZ object", () => {
     // https://www.easyrgb.com/en/convert.php
     // https://cielab.xyz/colorconv/
