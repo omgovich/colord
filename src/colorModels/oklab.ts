@@ -11,8 +11,9 @@ export const clampOklaba = (laba: OklabaColor): OklabaColor => ({
   l: clamp(laba.l),
   // A and B axis values are signed (allow both positive and negative values)
   // and theoretically unbounded (but in practice do not exceed ±0.4)
-  a: laba.a,
-  b: laba.b,
+  // NaN (e.g. a missing or computed channel) counts as 0
+  a: laba.a || 0,
+  b: laba.b || 0,
   alpha: clamp(laba.alpha),
   ok: true,
 });

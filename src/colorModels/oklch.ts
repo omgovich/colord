@@ -10,7 +10,7 @@ export const clampOklcha = (lcha: OklchaColor): OklchaColor => ({
   l: clamp(lcha.l),
   // Negative chroma is clamped to 0; it is theoretically unbounded above
   // (but in practice does not exceed 0.4)
-  c: lcha.c < 0 ? 0 : lcha.c,
+  c: lcha.c > 0 ? lcha.c : 0,
   h: clampHue(lcha.h),
   a: clamp(lcha.a),
   ok: true,
