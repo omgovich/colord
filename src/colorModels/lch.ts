@@ -10,7 +10,7 @@ import { labaToRgba, rgbaToLaba } from "./lab";
 export const clampLcha = (laba: LchaColor): LchaColor => ({
   l: clamp(laba.l, 0, 100),
   // Negative chroma is clamped to 0; it is theoretically unbounded above
-  c: laba.c < 0 ? 0 : laba.c,
+  c: laba.c > 0 ? laba.c : 0,
   h: clampHue(laba.h),
   a: laba.a,
 });

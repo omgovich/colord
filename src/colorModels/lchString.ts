@@ -18,8 +18,7 @@ export const parseLchaString = (input: string): RgbaColor | null => {
 
   const lcha = clampLcha({
     l: Number(match[1]),
-    // Clamping lets the NaN of `none` through for chroma, so it is turned into 0 here
-    c: (Number(match[2]) || 0) * (match[3] ? 1.5 : 1),
+    c: Number(match[2]) * (match[3] ? 1.5 : 1),
     h: parseHue(match[4], match[5]),
     a: match[6] === undefined ? 1 : Number(match[6]) / (match[7] ? 100 : 1),
   });
