@@ -1,6 +1,11 @@
 import { RgbaColor } from "../types";
 import { clampCmyka, cmykaToRgba, rgbaToCmyka, roundCmyka } from "./cmyk";
 
+// The legacy syntax takes plain numbers only, and no alpha. The empty groups stand in for `%`,
+// so that both matchers number their groups the same way
+// device-cmyk( <number>#{4} )
+const commaCmykMatcher = /^device-cmyk\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)()\s*,\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)()\s*,\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)()\s*,\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)\s*\)$/i;
+
 // The modern CSS Color 5 syntax, where any value may be `none` (a missing component, read as 0)
 // device-cmyk( [ <number> | <percentage> | none ]{4} [ / [ <alpha-value> | none ] ]? )
 const cmykMatcher = /^device-cmyk\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s*(?:\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s*)?\)$/i;
@@ -10,7 +15,7 @@ const cmykMatcher = /^device-cmyk\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)
  * https://www.w3.org/TR/css-color-4/#device-cmyk
  */
 export const parseCmykaString = (input: string): RgbaColor | null => {
-  const match = cmykMatcher.exec(input);
+  const match = cmykMatcher.exec(input) || commaCmykMatcher.exec(input);
 
   if (!match) return null;
 

@@ -976,6 +976,7 @@ colord("#999966").toCmykString(); // "device-cmyk(0% 0% 33% 40%)"
 colord({ c: 0, m: 0, y: 0, k: 100, a: 1 }).toHex(); // "#000000"
 colord("device-cmyk(0% 61% 72% 0% / 50%)").toHex(); // "#ff634780"
 colord("device-cmyk(0% 61% 72% none)").toHex(); // "#ff6347", "none" is read as 0
+colord("device-cmyk(0, 0.61, 0.72, 0)").toHex(); // "#ff6347", legacy comma syntax
 ```
 
 </details>
