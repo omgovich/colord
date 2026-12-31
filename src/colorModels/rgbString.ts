@@ -8,10 +8,12 @@ const commaRgbaMatcher = /^rgba?\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?
 
 // Whitespace syntax, where a channel or the alpha may be `none` (a missing component, read as 0
 // and never with a unit: the lookahead rejects `none%`). `color(srgb ...)` is the same, but its
-// plain numbers go from 0 to 1
+// plain numbers go from 0 to 1.
+// The space after a percentage or before a sign is optional: `rgb(10%20%30%)`, `lab(50 20-30)`.
+// Minifiers drop it. After a plain number, `(?![\w.])` keeps `12` and `1.5` from being split in two
 // rgb( [ <number> | <percentage> | none ]{3} [ / <alpha-value> ]? )
 // color( srgb [ <number> | <percentage> | none ]{3} [ / <alpha-value> ]? )
-const spaceRgbaMatcher = /^(?:rgba?\(\s*|color\(\s*srgb\s+)([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s*(?:\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s*)?\)$/i;
+const spaceRgbaMatcher = /^(?:rgba?\(\s*|color\(\s*srgb\s+)([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%-]))(?:(%)|(?![\w.]))\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%-]))(?:(%)|(?![\w.]))\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%-]))(%)?\s*(?:\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%-]))(%)?\s*)?\)$/i;
 
 /**
  * Parses a valid RGB[A] CSS color function/string

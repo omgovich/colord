@@ -134,6 +134,7 @@ colord("rgb(100% 128 0 / 50%)"); // numbers and percentages can be mixed
 colord("hsl(90 100% 100%)");
 colord("hsl(90deg 100% 100% / 50%)");
 colord("hsl(0.25turn 100% 100% / 50%)");
+colord("rgb(100%100%100%)"); // no space needed after a percentage or before a sign
 colord("hsl(90 100 100)"); // plain numbers work as percentages
 colord("rgb(1e2 2.55e2 0 / 5e-1)"); // scientific notation
 colord("rgb(255 none none)"); // "none" is a missing component, read as 0
