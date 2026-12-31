@@ -697,6 +697,14 @@ describe("minify", () => {
 describe("mix", () => {
   extend([mixPlugin]);
 
+  it("Preserves fractional channels when one color is fully transparent", () => {
+    const red = colord("rgb(50% 0% 0%)");
+    const clear = colord("#0000");
+    // Only alpha changes. Sending 127.5 through LAB would round the red channel down to 127.
+    expect(red.mix(clear, 0.25).toRgb()).toEqual({ r: 128, g: 0, b: 0, a: 0.75 });
+    expect(clear.mix(red, 0.25).toRgb()).toEqual({ r: 128, g: 0, b: 0, a: 0.25 });
+  });
+
   it("Mixes two colors", () => {
     expect(colord("#000000").mix("#ffffff").toHex()).toBe("#777777");
     expect(colord("#000000").mix(colord("#ffffff")).toHex()).toBe("#777777");
