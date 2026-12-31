@@ -87,6 +87,41 @@ describe("cmyk", () => {
     expect(colord("device-cmyk(0 6.1e-1 7.2E1% 0 / 5e1%)").toHex()).toBe("#ff634780");
   });
 
+  it("Parses the legacy comma syntax of device-cmyk()", () => {
+    // https://www.w3.org/TR/css-color-5/#device-cmyk
+    expect(colord("device-cmyk(0, 0.61, 0.72, 0)").toHex()).toBe("#ff6347");
+    expect(colord("DEVICE-CMYK( 0,.61 , 7.2e-1,+0 )").toHex()).toBe("#ff6347");
+    expect(colord("device-cmyk( +.0e+1 , +.061E+1 , +.072e+1 , +.0e-1 )").toHex()).toBe("#ff6347");
+    expect(colord("device-cmyk(-1.5, 0.5, 2, 0.1)").toHex()).toBe("#e67300");
+    expect(getFormat("device-cmyk(0, 0.61, 0.72, 0)")).toBe("cmyk");
+  });
+
+  // It takes four plain numbers: no percentage, `none` or alpha, and no mix with the space syntax
+  it.each([
+    "device-cmyk(0%, 61%, 72%, 0%)",
+    "device-cmyk(0%, 0.61, 0.72, 0)",
+    "device-cmyk(0, 61%, 0.72, 0)",
+    "device-cmyk(0, 0.61, 72%, 0)",
+    "device-cmyk(0, 0.61, 0.72, 0%)",
+    "device-cmyk(none, 0.61, 0.72, 0)",
+    "device-cmyk(0, none, 0.72, 0)",
+    "device-cmyk(0, 0.61, none, 0)",
+    "device-cmyk(0, 0.61, 0.72, none)",
+    "device-cmyk(0 / 0.61, 0.72, 0)",
+    "device-cmyk(0, 0.61 / 0.72, 0)",
+    "device-cmyk(0, 0.61, 0.72 / 0)",
+    "device-cmyk(0, 0.61, 0.72)",
+    "device-cmyk(0, 0.61, 0.72, 0, 0.5)",
+    "device-cmyk(0, 0.61, 0.72, 0 / 0.5)",
+    "device-cmyk(0, 0.61 0.72 0)",
+    "device-cmyk(0, 0.61, 0.72, 0,)",
+    "cmyk(0, 0.61, 0.72, 0)",
+    "a device-cmyk(0, 0.61, 0.72, 0)",
+    "device-cmyk(0, 0.61, 0.72, 0) a",
+  ])("Rejects %s", (input) => {
+    expect(colord(input).isValid()).toBe(false);
+  });
+
   it("Keeps fractional RGB channels when parsing CMYK", () => {
     // Rounding 1.275 and 2.55 to 1 and 3 would turn 50% cyan into 67%.
     const color = colord("device-cmyk(50% 0% 0% 99%)");
