@@ -37,7 +37,12 @@ export const parseXyza = ({ x, y, z, a = 1 }: InputObject): RgbaColor | null => 
     a: Number(a),
   });
 
-  return xyzaToRgba(xyza);
+  const rgba = xyzaToRgba(xyza);
+  const { r, g, b } = rgba;
+  // The matrices and the two digits of `toXyz()` leave the channels of a light gray up to 0.1 apart.
+  // That is a hue, and for white a saturation of 100%
+  if (Math.max(r, g, b) - Math.min(r, g, b) < 0.1) rgba.r = rgba.b = g;
+  return rgba;
 };
 
 /**
