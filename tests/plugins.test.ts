@@ -978,6 +978,16 @@ describe("names", () => {
     expect(colord("rgba(255, 255, 255, 0)").toName()).toBeUndefined();
   });
 
+  it("Names a color that rounds to transparent black, like its HEX", () => {
+    for (const input of ["hsl(0 0% 0.1% / 0)", "rgba(0, 0, 0, 0.0004)"]) {
+      expect(colord(input).toHex()).toBe("#00000000");
+      expect(colord(input).toName()).toBe("transparent");
+      expect(colord(input).toName({ closest: true })).toBe("transparent");
+    }
+    expect(colord("rgba(0, 0, 0, 0.002)").toName()).toBeUndefined();
+    expect(colord("#010101").toName({ closest: true })).toBe("black");
+  });
+
   it("Names a color whose alpha byte is ff, like its HEX", () => {
     expect(colord("rgba(255, 0, 0, 0.999)").toName()).toBe("red");
     expect(colord("rgba(255, 0, 0, 0.998)").toName()).toBeUndefined();

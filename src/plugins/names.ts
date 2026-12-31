@@ -171,6 +171,8 @@ const namesPlugin: Plugin = (ColordClass, parsers): void => {
     dimgrey: "#696969",
     olivedrab: "#6b8e23",
     olive: "#808000",
+    // Keep it after "black": the closest color search ignores alpha, and the first match wins
+    transparent: "#00000000",
   };
 
   // Second dictionary to provide faster search by HEX value
@@ -188,10 +190,6 @@ const namesPlugin: Plugin = (ColordClass, parsers): void => {
 
   // Define new color conversion method
   ColordClass.prototype.toName = function (options) {
-    // Process "transparent" keyword
-    // https://developer.mozilla.org/en-US/docs/Web/CSS/color_value#transparent_keyword
-    if (!this.rgba.a && !this.rgba.r && !this.rgba.g && !this.rgba.b) return "transparent";
-
     // Return exact match right away
     const exactMatch = HEX_NAME_STORE[this.toHex()];
     if (exactMatch) return exactMatch;
@@ -229,8 +227,7 @@ const namesPlugin: Plugin = (ColordClass, parsers): void => {
   const parseColorName: ParseFunction<string> = (input: string): RgbaColor | null => {
     // the color names are case-insensitive according to CSS Color Level 3
     const name = input.toLowerCase();
-    // "transparent" is a shorthand for transparent black
-    const hex = name === "transparent" ? "#0000" : NAME_HEX_STORE[name];
+    const hex = NAME_HEX_STORE[name];
     // "constructor" and "__proto__" find the members every object inherits, not a color
     if (typeof hex === "string") return new ColordClass(hex).toRgb();
     return null;
