@@ -219,6 +219,13 @@ describe("harmonies", () => {
     check("triadic", "#03ff84", ["#03ff84", "#8403ff", "#ff8403"]);
     check("split-complementary", "#03ff84", ["#03ff84", "#ff03fc", "#ff0603"]);
   });
+
+  it("Falls back to complementary for an unknown harmony type", () => {
+    // JavaScript callers get no type check, and the library never throws on bad input:
+    // an unknown name (including inherited ones like "constructor") used to crash here
+    check("bogus" as HarmonyType, "#ff0000", ["#ff0000", "#00ffff"]);
+    check("constructor" as HarmonyType, "#ff0000", ["#ff0000", "#00ffff"]);
+  });
 });
 
 describe("hwb", () => {

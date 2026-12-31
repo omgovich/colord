@@ -37,8 +37,14 @@ const harmoniesPlugin: Plugin = (ColordClass): void => {
   };
 
   ColordClass.prototype.harmonies = function (type = "complementary") {
+    // An unknown type (only reachable from JavaScript, where there is no type check)
+    // falls back to the default instead of throwing. `Array.isArray` also rejects
+    // inherited names like "constructor", which a plain lookup would find
+    const shifts = hueShifts[type];
     // The zero shift returns the original color: instances are immutable, and it skips an HSL round trip
-    return hueShifts[type].map((shift) => (shift ? this.rotate(shift) : this));
+    return (Array.isArray(shifts) ? shifts : hueShifts.complementary).map((shift) =>
+      shift ? this.rotate(shift) : this
+    );
   };
 };
 
