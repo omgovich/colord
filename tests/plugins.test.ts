@@ -50,6 +50,22 @@ describe("a11y", () => {
     expect(colord("hsl(186 82% 80%)").contrast(colord("hsl(197 97% 7%)"))).toBe(13.73);
   });
 
+  it("Takes opacity into account in the contrast ratio", () => {
+    // Invisible text has no contrast with its background, in either order
+    expect(colord("#00000000").contrast("#ffffff")).toBe(1);
+    expect(colord("#ffffff").contrast("#00000000")).toBe(1);
+    expect(colord("#00000000").isReadable("#ffffff")).toBe(false);
+    // Half-transparent black on white is the gray it composites to
+    expect(colord("#00000080").contrast("#ffffff")).toBe(4);
+    expect(colord("rgba(0, 0, 0, 0.5)").contrast("#ffffff")).toBe(3.97);
+    expect(colord("rgba(255, 255, 255, 0.5)").contrast("#000000")).toBe(5.28);
+    // Two transparent colors are both invisible, whatever their channels say
+    expect(colord("#ffffff00").contrast("#00000000")).toBe(1);
+    // Translucent pairs stay symmetric
+    expect(colord("rgba(255, 0, 0, 0.5)").contrast("rgba(0, 0, 255, 0.5)")).toBe(1.44);
+    expect(colord("rgba(0, 0, 255, 0.5)").contrast("rgba(255, 0, 0, 0.5)")).toBe(1.44);
+  });
+
   it("Check readability", () => {
     // https://webaim.org/resources/contrastchecker/
     expect(colord("#000").isReadable()).toBe(true);
