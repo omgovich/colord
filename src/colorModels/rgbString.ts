@@ -11,7 +11,7 @@ const commaRgbaMatcher = /^rgba?\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?
 // plain numbers go from 0 to 1
 // rgb( [ <number> | <percentage> | none ]{3} [ / <alpha-value> ]? )
 // color( srgb [ <number> | <percentage> | none ]{3} [ / <alpha-value> ]? )
-const spaceRgbaMatcher = /^(?:rgba?\(\s*|color\(\s*srgb\s+)([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s+([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s*(?:\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%]))(%)?\s*)?\)$/i;
+const spaceRgbaMatcher = /^(?:rgba?\(\s*|color\(\s*srgb\s+)([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%-]))(?:(%)|(?=[\s+-]))\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%-]))(?:(%)|(?=[\s+-]))\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%-]))(%)?\s*(?:\/\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|none(?![\w%-]))(%)?\s*)?\)$/i;
 
 /**
  * Parses a valid RGB[A] CSS color function/string
@@ -38,7 +38,7 @@ export const parseRgbaString = (input: string): RgbaColor | null => {
     r: Number(match[1]) / (match[2] ? 100 / 255 : numberUnit),
     g: Number(match[3]) / (match[4] ? 100 / 255 : numberUnit),
     b: Number(match[5]) / (match[6] ? 100 / 255 : numberUnit),
-    a: match[7] === undefined ? 1 : Number(match[7]) / (match[8] ? 100 : 1),
+    a: match[7] ? Number(match[7]) / (match[8] ? 100 : 1) : 1,
   });
 };
 

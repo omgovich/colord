@@ -279,6 +279,16 @@ it("Parses modern RGB functional notations", () => {
   expect(colord("rgb(10% 20 30)").toRgb()).toMatchObject({ r: 26, g: 20, b: 30, a: 1 });
   expect(colord("rgb(255 50% 0 / 50%)").toRgb()).toMatchObject({ r: 255, g: 128, b: 0, a: 0.5 });
   expect(colord("rgba(0 0% 1e2%)").toHex()).toBe("#0000ff");
+  // CSS Syntax 3 does not require whitespace after `%` or before a sign
+  expect(colord("rgb(10%20%30%)").toHex()).toBe("#1a334d");
+  expect(colord("rgb(10%20%30%/50%)").toRgb()).toMatchObject({ r: 26, g: 51, b: 77, a: 0.5 });
+  expect(colord("rgb(10%20 30)").toRgb()).toMatchObject({ r: 26, g: 20, b: 30, a: 1 });
+  expect(colord("rgb(10+20+30)").toRgb()).toMatchObject({ r: 10, g: 20, b: 30, a: 1 });
+  expect(colord("rgb(10-20 30)").toRgb()).toMatchObject({ r: 10, g: 0, b: 30, a: 1 });
+  expect(colord("color(srgb 10%20%30%)").toHex()).toBe("#1a334d");
+  expect(colord("color(srgb 10%.5-.1)").toRgb()).toMatchObject({ r: 26, g: 128, b: 0, a: 1 });
+  expect(colord("rgb(10.5 20)").isValid()).toBe(false);
+  expect(colord("rgb(none-10 20)").isValid()).toBe(false);
 });
 
 it("Parses color(srgb ...)", () => {
@@ -362,6 +372,13 @@ it("Parses modern HSL functional notations", () => {
   expect(colord("hsl(120 100 50)").toHsl()).toMatchObject({ h: 120, s: 100, l: 50, a: 1 });
   expect(colord("hsl(10deg 20 30% / 0.1)").toHsl()).toMatchObject({ h: 10, s: 20, l: 30, a: 0.1 });
   expect(colord("hsl(1.2e2 5e1 5E1 / 50%)").toHex()).toBe("#40bf4080");
+  // CSS Syntax 3 does not require whitespace after `%` or before a sign (except `-` after an ident/unit)
+  expect(colord("hsl(120 100%50%)").toHsl()).toMatchObject({ h: 120, s: 100, l: 50, a: 1 });
+  expect(colord("hsl(120+100%50%)").toHsl()).toMatchObject({ h: 120, s: 100, l: 50, a: 1 });
+  expect(colord("hsl(120deg+100%50%)").toHsl()).toMatchObject({ h: 120, s: 100, l: 50, a: 1 });
+  expect(colord("hsl(120deg-50% 50%)").isValid()).toBe(false);
+  expect(colord("hsl(120deg50% 50%)").isValid()).toBe(false);
+  expect(colord("hsl(none-50% 50%)").isValid()).toBe(false);
 });
 
 it("Supports HEX4 and HEX8 color models", () => {

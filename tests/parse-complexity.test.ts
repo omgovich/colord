@@ -57,6 +57,8 @@ describe("Rejects oversized malformed colors in linear time", () => {
     ["none in device-cmyk", `device-cmyk(none none none none / ${digits}!`],
     ["integer and fraction", `rgb(${digits}.${digits}!`],
     ["fraction after a dot", `rgb(.${digits}.!`],
+    ["percentage without space", `oklch(${digits}%${digits}!`],
+    ["signed component without space", `oklab(70%${digits}-${digits}!`],
   ])(
     "%s",
     (_name, input) => {

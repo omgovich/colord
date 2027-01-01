@@ -1478,3 +1478,46 @@ describe("`none` in plugin color functions", () => {
     expect(colord(input).isValid()).toBe(false);
   });
 });
+
+describe("Optional whitespace after `%` and before signs in plugin color functions", () => {
+  extend([cmykPlugin, hwbPlugin, labPlugin, lchPlugin, oklabPlugin, oklchPlugin]);
+
+  it.each([
+    ["oklch(70%.1 150)", "oklch(70% 0.1 150)", "#6fb07d"],
+    ["oklab(70%.1-.1)", "oklab(70% 0.1 -0.1)", "#bf81da"],
+    ["lab(50%20 30)", "lab(50% 20 30)", colord("lab(50% 20 30)").toHex()],
+    ["lab(50%-20+30)", "lab(50% -20 30)", colord("lab(50% -20 30)").toHex()],
+    ["lch(50%30%120)", "lch(50% 30% 120)", colord("lch(50% 30% 120)").toHex()],
+    ["lch(50%+30+120deg)", "lch(50% 30 120deg)", colord("lch(50% 30 120deg)").toHex()],
+    ["hwb(120 20%30%)", "hwb(120 20% 30%)", colord("hwb(120 20% 30%)").toHex()],
+    ["hwb(120deg+20%30%)", "hwb(120deg 20% 30%)", colord("hwb(120deg 20% 30%)").toHex()],
+    [
+      "device-cmyk(10%20%30%40%)",
+      "device-cmyk(10% 20% 30% 40%)",
+      colord("device-cmyk(10% 20% 30% 40%)").toHex(),
+    ],
+    [
+      "device-cmyk(0.1+0.2+0.3+0.4)",
+      "device-cmyk(0.1 0.2 0.3 0.4)",
+      colord("device-cmyk(0.1 0.2 0.3 0.4)").toHex(),
+    ],
+  ])("Parses %s as %s", (compact, spaced, expectedHex) => {
+    expect(colord(compact).isValid()).toBe(true);
+    expect(colord(compact).toHex()).toBe(expectedHex);
+    expect(colord(compact).toRgb()).toEqual(colord(spaced).toRgb());
+  });
+
+  it.each([
+    "hwb(120deg-20% 30%)",
+    "hwb(120deg20% 30%)",
+    "hwb(none-20% 30%)",
+    "oklab(none-0.1 0.1)",
+    "lab(none-20 30)",
+    "lch(none-30 120)",
+    "oklch(none-0.1 150)",
+    "device-cmyk(none-10% 20% 30%)",
+    "lab(50.5 20)",
+  ])("Rejects %s", (input) => {
+    expect(colord(input).isValid()).toBe(false);
+  });
+});
